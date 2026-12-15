@@ -15,6 +15,24 @@ extern "C" __attribute__((naked, used, optimize("O0"))) void Reset_Handler(void)
 
 extern "C" void Reset_Handler_C(void)
 {
+    // point VTOR at our own vector table. on reset VTOR is 0, which is wrong
+    // for an application linked behind a bootloader (flash_start != 0), and a
+    // bootloader may leave it pointing at its own table.
+    SCB->VTOR = reinterpret_cast<uint32_t>(&vector_table);
+    __DSB();
+
+    // set SRAM wait cycles before touching RAM: a bootloader may already run
+    // the core at full speed, and SRAM3 needs one wait cycle above 100 MHz.
+    // (the HDSC startup does this after the RAM init, which is only safe at
+    // the reset clock.)
+    M4_SRAMC->WTPR = 0x77; // unlock WTCR
+    M4_SRAMC->CKPR = 0x77; // unlock CKCR
+    // SRAM3 read and write wait = 1 cycle (bits 10:8 and 14:12), all others
+    // 0. Same value as the HDSC startup (0x1100).
+    M4_SRAMC->WTCR = 0x00001100ul;
+    M4_SRAMC->WTPR = 0x76; // lock WTCR
+    M4_SRAMC->CKPR = 0x76; // lock CKCR
+
     // copy .data from ROM to RAM
     DDL_ASSERT(&__data_end__ >= &__data_start__); // data end must be greater than or equal to data start
     size_t size = &__data_end__ - &__data_start__;
@@ -34,22 +52,6 @@ extern "C" void Reset_Handler_C(void)
     DDL_ASSERT(&__bss_end_ret_ram__ >= &__bss_start_ret_ram__); // retbss end must be greater than or equal to retbss start
     size = &__bss_end_ret_ram__ - &__bss_start_ret_ram__;
     std::fill(&__bss_start_ret_ram__, &__bss_end_ret_ram__, 0);
-
-    // set SRAM3 wait cycles
-    M4_SRAMC->WTPR = 0x77; // unlock WTCR
-    M4_SRAMC->CKPR = 0x77; // unlock 
-    M4_SRAMC->WTCR_f = {
-        .SRAM12_RWT = 0, // SRAM1 + SRAM2
-        .SRAM12_WWT = 0, // SRAM1 + SRAM2
-        .SRAM3_RWT  = 1, // SRAM3
-        .SRAM3_WWT  = 1, // SRAM3
-        .SRAMH_RWT  = 0, // SRAMH
-        .SRAMH_WWT  = 0, // SRAMH
-        .SRAMR_RWT  = 0, // RET_RAM
-        .SRAMR_WWT  = 0, // RET_RAM
-    };
-    M4_SRAMC->WTPR = 0x76; // lock WTCR
-    M4_SRAMC->CKPR = 0x76; // lock CKCR
 
     // init system and call main
     SystemInit();

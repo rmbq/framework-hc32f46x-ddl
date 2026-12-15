@@ -1,5 +1,28 @@
 #include "interrupts.h"
 #include "startup.h"
+#include "ddl_config.h"
+
+/*
+ * The DDL interrupt driver (hc32f460_interrupts.c) defines its own weak
+ * handlers: the core exception handlers and IRQ000..IRQ127 (unless
+ * DDL_INTERRUPTS_CUSTOM_HANDLER_MANAGEMENT is set), and the shared
+ * IRQ128..IRQ143 handlers (when DDL_INTERRUPTS_SHARE_ENABLE is on).
+ *
+ * If this file also emitted weak aliases for those symbols, the linker would
+ * see two weak definitions and keep whichever object it happened to read
+ * first. Depending on link order, interrupts registered with
+ * enIrqRegistration() would then end up in __default_handler and hang.
+ * So the default aliases are only emitted for handlers the DDL does not
+ * provide.
+ */
+#if defined(DDL_INTERRUPTS_ENABLE) && (DDL_INTERRUPTS_ENABLE == DDL_ON)
+#if !defined(DDL_INTERRUPTS_CUSTOM_HANDLER_MANAGEMENT) || !DDL_INTERRUPTS_CUSTOM_HANDLER_MANAGEMENT
+#define DDL_PROVIDES_CORE_AND_IRQ_HANDLERS 1
+#endif
+#if defined(DDL_INTERRUPTS_SHARE_ENABLE) && (DDL_INTERRUPTS_SHARE_ENABLE == DDL_ON)
+#define DDL_PROVIDES_SHARED_IRQ_HANDLERS 1
+#endif
+#endif
 
 void __default_handler()
 {
@@ -11,6 +34,7 @@ void __default_handler()
 #define IRQ_HANDLER_ATTRS __attribute__((weak, alias("__default_handler")))
 
 IRQ_HANDLER_ATTRS void Reset_Handler(void);
+#if !defined(DDL_PROVIDES_CORE_AND_IRQ_HANDLERS)
 IRQ_HANDLER_ATTRS void NMI_Handler(void);
 IRQ_HANDLER_ATTRS void HardFault_Handler(void);
 IRQ_HANDLER_ATTRS void MemManage_Handler(void);
@@ -149,14 +173,19 @@ IRQ_HANDLER_ATTRS void IRQ124_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ125_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ126_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ127_Handler(void);
+#endif // DDL_PROVIDES_CORE_AND_IRQ_HANDLERS
+#if !defined(DDL_PROVIDES_SHARED_IRQ_HANDLERS)
 IRQ_HANDLER_ATTRS void IRQ128_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ129_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ130_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ131_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ132_Handler(void);
+#endif // DDL_PROVIDES_SHARED_IRQ_HANDLERS
+// IRQ133..IRQ135 are not provided by the DDL share handlers: always default
 IRQ_HANDLER_ATTRS void IRQ133_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ134_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ135_Handler(void);
+#if !defined(DDL_PROVIDES_SHARED_IRQ_HANDLERS)
 IRQ_HANDLER_ATTRS void IRQ136_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ137_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ138_Handler(void);
@@ -165,3 +194,4 @@ IRQ_HANDLER_ATTRS void IRQ140_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ141_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ142_Handler(void);
 IRQ_HANDLER_ATTRS void IRQ143_Handler(void);
+#endif // DDL_PROVIDES_SHARED_IRQ_HANDLERS

@@ -591,6 +591,8 @@ en_result_t DMA_ClearIrqFlag(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, en_dma_ir
     DDL_ASSERT(IS_VALID_CH(u8Ch));
     DDL_ASSERT(IS_VALID_IRQ_SEL(enIrqSel));
 
+    /* INTCLR0/1 are write-1-to-clear registers: use a plain write, a read-modify-write
+       would also clear the other pending flags that read back as 1. */
     if(!IS_VALID_CH(u8Ch))
     {
         enRet = ErrorInvalidParameter;
@@ -600,16 +602,16 @@ en_result_t DMA_ClearIrqFlag(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, en_dma_ir
         switch(enIrqSel)
         {
             case TrnErrIrq:
-                pstcDmaReg->INTCLR0 |= (1ul << (u8Ch + DMA_INTCLR0_CLRTRNERR_Pos));
+                pstcDmaReg->INTCLR0 = (1ul << (u8Ch + DMA_INTCLR0_CLRTRNERR_Pos));
                 break;
             case TrnReqErrIrq:
-                pstcDmaReg->INTCLR0 |= (1ul << (u8Ch + DMA_INTCLR0_CLRREQERR_Pos));
+                pstcDmaReg->INTCLR0 = (1ul << (u8Ch + DMA_INTCLR0_CLRREQERR_Pos));
                 break;
             case TrnCpltIrq:
-                pstcDmaReg->INTCLR1 |= (1ul << (u8Ch + DMA_INTCLR1_CLRTC_Pos));
+                pstcDmaReg->INTCLR1 = (1ul << (u8Ch + DMA_INTCLR1_CLRTC_Pos));
                 break;
             case BlkTrnCpltIrq:
-                pstcDmaReg->INTCLR1 |= (1ul << (u8Ch + DMA_INTCLR1_CLRBTC_Pos));
+                pstcDmaReg->INTCLR1 = (1ul << (u8Ch + DMA_INTCLR1_CLRBTC_Pos));
                 break;
             default:
                 enRet = ErrorInvalidParameter;
@@ -1020,6 +1022,8 @@ en_result_t DMA_SetSrcAddress(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint32_t
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1086,6 +1090,8 @@ en_result_t DMA_SetDesAddress(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint32_t
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1154,6 +1160,8 @@ en_result_t DMA_SetBlockSize(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint16_t 
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1221,6 +1229,8 @@ en_result_t DMA_SetTransferCnt(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint16_
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1292,6 +1302,8 @@ en_result_t DMA_SetSrcRptSize(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint16_t
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1359,6 +1371,8 @@ en_result_t DMA_SetDesRptSize(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint16_t
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1430,6 +1444,8 @@ en_result_t DMA_SetSrcRptbSize(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint16_
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1474,6 +1490,8 @@ en_result_t DMA_SetDesRptBSize(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint16_
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1526,6 +1544,8 @@ en_result_t DMA_SetSrcNseqCfg(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch,
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1579,6 +1599,8 @@ en_result_t DMA_SetSrcNseqBCfg(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch,
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1632,6 +1654,8 @@ en_result_t DMA_SetDesNseqCfg(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch,
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1685,6 +1709,8 @@ en_result_t DMA_SetDesNseqBCfg(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch,
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -1832,6 +1858,8 @@ en_result_t DMA_SetLLP(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch, uint32_t u32Poi
         if(u16Timeout > DMATIMEOUT2)
         {
             enRet = ErrorTimeout;
+            /* Give up instead of looping forever on a write that never takes effect. */
+            break;
         }
         else
         {
@@ -2100,8 +2128,13 @@ void DMA_InitChannel(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch,
 
 void DMA_DeInit(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch)
 {
+    uint32_t u32IntBits;
+
     DDL_ASSERT(IS_VALID_DMA_REG(pstcDmaReg));
     DDL_ASSERT(IS_VALID_CH(u8Ch));
+
+    /* Disable the channel first so it cannot run while its registers are reset. */
+    DMA_ChannelCmd(pstcDmaReg, u8Ch, Disable);
 
     /* reset dma channel */
     WRITE_DMA_CH_REG(&pstcDmaReg->CHCTL0, u8Ch, DMA_CHCTL_DEFAULT);
@@ -2112,12 +2145,20 @@ void DMA_DeInit(M4_DMA_TypeDef* pstcDmaReg, uint8_t u8Ch)
     WRITE_DMA_CH_REG(&pstcDmaReg->DNSEQCTL0, u8Ch, DMA_DNSEQCTL_DEFAULT);
     WRITE_DMA_CH_REG(&pstcDmaReg->RPT0, u8Ch, DMA_RPT_DEFAULT);
     WRITE_DMA_CH_REG(&pstcDmaReg->LLP0, u8Ch, DMA_LLP_DEFAULT);
-    WRITE_DMA_CH_REG(&pstcDmaReg->RCFGCTL, u8Ch, DMA_RCFGCTL_DEFAULT);
+    /* RCFGCTL is a single global register (not per channel), so it is not reset here:
+       WRITE_DMA_CH_REG would add ch*0x40 and hit unrelated registers for ch > 0. */
 
     /* Set trigger source event max */
     DMA_SetTriggerSrc(pstcDmaReg, u8Ch, EVT_MAX);
-    /* disable channel */
-    DMA_ChannelCmd(pstcDmaReg, u8Ch, Disable);
+
+    /* Restore the reset state of this channel interrupt bits (error bits 0..3 and 16..19, as in
+       the v3 driver) and drop any pending flags. */
+    u32IntBits = (1ul << u8Ch) | (1ul << (u8Ch + 16u));
+    pstcDmaReg->INTMASK0 &= ~u32IntBits;
+    pstcDmaReg->INTMASK1 &= ~u32IntBits;
+    /* Write-1-to-clear registers: plain write, no read-modify-write. */
+    pstcDmaReg->INTCLR0 = u32IntBits;
+    pstcDmaReg->INTCLR1 = u32IntBits;
 }
 
 #endif /* DDL_DMAC_ENABLE */

@@ -1,0 +1,55 @@
+diff --git stock/cores/ddl/library/src/hc32f460_spi.c framework/cores/ddl/library/src/hc32f460_spi.c
+index ce181d6..cdab0a9 100644
+--- stock/cores/ddl/library/src/hc32f460_spi.c
++++ framework/cores/ddl/library/src/hc32f460_spi.c
+@@ -1097,31 +1097,44 @@ en_result_t SPI_ClearFlag(M4_SPI_TypeDef *SPIx, en_spi_flag_type_t enFlag)
+     /* Check parameters */
+     if(IS_VALID_SPI_UNIT(SPIx))
+     {
++        uint32_t u32ClrMask = 0ul;
++
+         DDL_ASSERT(IS_VALID_CLR_FLAG_TYPE(enFlag));
+ 
++        /* The SR flags are cleared by writing 0. Clearing one through the
++           SR_f bitfield is a read-modify-write that writes back 0 for every
++           flag that was still 0 when SR was read, so a flag that gets set in
++           between is lost. Write SR once instead: 0 for the flag to clear,
++           1 (no effect) for all others, as the XHSC v3 driver does. */
+         switch (enFlag)
+         {
+             case SpiFlagReceiveBufferFull:
+-                SPIx->SR_f.RDFF = 0u;
++                u32ClrMask = (1ul << 7);    /* RDFF */
+                 break;
+             case SpiFlagSendBufferEmpty:
+-                SPIx->SR_f.TDEF = 0u;
++                u32ClrMask = (1ul << 5);    /* TDEF */
+                 break;
+             case SpiFlagUnderloadError:
+-                SPIx->SR_f.UDRERF = 0u;
++                u32ClrMask = (1ul << 4);    /* UDRERF */
+                 break;
+             case SpiFlagParityError:
+-                SPIx->SR_f.PERF = 0u;
++                u32ClrMask = (1ul << 3);    /* PERF */
+                 break;
+             case SpiFlagModeFaultError:
+-                SPIx->SR_f.MODFERF = 0u;
++                u32ClrMask = (1ul << 2);    /* MODFERF */
+                 break;
+             case SpiFlagOverloadError:
+-                SPIx->SR_f.OVRERF = 0u;
++                u32ClrMask = (1ul << 0);    /* OVRERF */
+                 break;
+             default:
+                 break;
+         }
++        if (0ul != u32ClrMask)
++        {
++            /* flag bits: OVRERF(0) IDLNF(1) MODFERF(2) PERF(3) UDRERF(4)
++               TDEF(5) RDFF(7) */
++            SPIx->SR = (~u32ClrMask) & 0xBFul;
++        }
+         enRet = Ok;
+     }
+ 

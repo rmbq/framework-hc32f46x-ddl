@@ -1,7 +1,7 @@
-diff --git "..\\cores\\ddl\\library\\src\\hc32f460_interrupts.c" "..\\cores\\ddl\\library\\src\\hc32f460_interrupts.c"
-index 4ff9687..2adf282 100644
---- "..\\cores\\ddl\\library\\src\\hc32f460_interrupts.c"
-+++ "..\\cores\\ddl\\library\\src\\hc32f460_interrupts.c"
+diff --git stock/cores/ddl/library/src/hc32f460_interrupts.c framework/cores/ddl/library/src/hc32f460_interrupts.c
+index 4ff9687..99558b4 100644
+--- stock/cores/ddl/library/src/hc32f460_interrupts.c
++++ framework/cores/ddl/library/src/hc32f460_interrupts.c
 @@ -58,6 +58,7 @@
  /*******************************************************************************
   * Function implementation - global ('extern') and local ('static')
@@ -106,7 +106,7 @@ index 4ff9687..2adf282 100644
  {
      SysTick_IrqHandler();
  }
-@@ -393,7 +397,7 @@ void SysTick_Handler(void)
+@@ -393,11 +397,15 @@ void SysTick_Handler(void)
   ** \brief Int No.000 IRQ handler
   **
   ******************************************************************************/
@@ -115,7 +115,15 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int000_IRQn])
      {
-@@ -406,7 +410,7 @@ void IRQ000_Handler(void)
+         IrqHandler[Int000_IRQn]();
++        /* Arm erratum 838869: make sure the flag-clearing store done by the callback has
++           completed before the ISR returns, or the same interrupt can re-enter. Same for all
++           IRQ000..IRQ127 wrappers below. */
++        __DSB();
+     }
+ }
+ 
+@@ -406,11 +414,12 @@ void IRQ000_Handler(void)
   ** \brief Int No.001 IRQ handler
   **
   ******************************************************************************/
@@ -124,7 +132,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int001_IRQn])
      {
-@@ -419,7 +423,7 @@ void IRQ001_Handler(void)
+         IrqHandler[Int001_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -419,11 +428,12 @@ void IRQ001_Handler(void)
   ** \brief Int No.002 IRQ handler
   **
   ******************************************************************************/
@@ -133,7 +146,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int002_IRQn])
      {
-@@ -432,7 +436,7 @@ void IRQ002_Handler(void)
+         IrqHandler[Int002_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -432,11 +442,12 @@ void IRQ002_Handler(void)
   ** \brief Int No.003 IRQ handler
   **
   ******************************************************************************/
@@ -142,7 +160,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int003_IRQn])
      {
-@@ -445,7 +449,7 @@ void IRQ003_Handler(void)
+         IrqHandler[Int003_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -445,11 +456,12 @@ void IRQ003_Handler(void)
   ** \brief Int No.004 IRQ handler
   **
   ******************************************************************************/
@@ -151,7 +174,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int004_IRQn])
      {
-@@ -458,7 +462,7 @@ void IRQ004_Handler(void)
+         IrqHandler[Int004_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -458,11 +470,12 @@ void IRQ004_Handler(void)
   ** \brief Int No.005 IRQ handler
   **
   ******************************************************************************/
@@ -160,7 +188,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int005_IRQn])
      {
-@@ -471,7 +475,7 @@ void IRQ005_Handler(void)
+         IrqHandler[Int005_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -471,11 +484,12 @@ void IRQ005_Handler(void)
   ** \brief Int No.006 IRQ handler
   **
   ******************************************************************************/
@@ -169,7 +202,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int006_IRQn])
      {
-@@ -484,7 +488,7 @@ void IRQ006_Handler(void)
+         IrqHandler[Int006_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -484,11 +498,12 @@ void IRQ006_Handler(void)
   ** \brief Int No.007 IRQ handler
   **
   ******************************************************************************/
@@ -178,7 +216,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int007_IRQn])
      {
-@@ -497,7 +501,7 @@ void IRQ007_Handler(void)
+         IrqHandler[Int007_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -497,11 +512,12 @@ void IRQ007_Handler(void)
   ** \brief Int No.008 IRQ handler
   **
   ******************************************************************************/
@@ -187,7 +230,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int008_IRQn])
      {
-@@ -510,7 +514,7 @@ void IRQ008_Handler(void)
+         IrqHandler[Int008_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -510,11 +526,12 @@ void IRQ008_Handler(void)
   ** \brief Int No.009 IRQ handler
   **
   ******************************************************************************/
@@ -196,7 +244,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int009_IRQn])
      {
-@@ -523,7 +527,7 @@ void IRQ009_Handler(void)
+         IrqHandler[Int009_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -523,11 +540,12 @@ void IRQ009_Handler(void)
   ** \brief Int No.010 IRQ handler
   **
   ******************************************************************************/
@@ -205,7 +258,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int010_IRQn])
      {
-@@ -536,7 +540,7 @@ void IRQ010_Handler(void)
+         IrqHandler[Int010_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -536,11 +554,12 @@ void IRQ010_Handler(void)
   ** \brief Int No.011 IRQ handler
   **
   ******************************************************************************/
@@ -214,7 +272,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int011_IRQn])
      {
-@@ -549,7 +553,7 @@ void IRQ011_Handler(void)
+         IrqHandler[Int011_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -549,11 +568,12 @@ void IRQ011_Handler(void)
   ** \brief Int No.012 IRQ handler
   **
   ******************************************************************************/
@@ -223,7 +286,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int012_IRQn])
      {
-@@ -562,7 +566,7 @@ void IRQ012_Handler(void)
+         IrqHandler[Int012_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -562,11 +582,12 @@ void IRQ012_Handler(void)
   ** \brief Int No.013 IRQ handler
   **
   ******************************************************************************/
@@ -232,7 +300,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int013_IRQn])
      {
-@@ -575,7 +579,7 @@ void IRQ013_Handler(void)
+         IrqHandler[Int013_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -575,11 +596,12 @@ void IRQ013_Handler(void)
   ** \brief Int No.014 IRQ handler
   **
   ******************************************************************************/
@@ -241,7 +314,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int014_IRQn])
      {
-@@ -588,7 +592,7 @@ void IRQ014_Handler(void)
+         IrqHandler[Int014_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -588,11 +610,12 @@ void IRQ014_Handler(void)
   ** \brief Int No.015 IRQ handler
   **
   ******************************************************************************/
@@ -250,7 +328,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int015_IRQn])
      {
-@@ -601,7 +605,7 @@ void IRQ015_Handler(void)
+         IrqHandler[Int015_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -601,11 +624,12 @@ void IRQ015_Handler(void)
   ** \brief Int No.016 IRQ handler
   **
   ******************************************************************************/
@@ -259,7 +342,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int016_IRQn])
      {
-@@ -614,7 +618,7 @@ void IRQ016_Handler(void)
+         IrqHandler[Int016_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -614,11 +638,12 @@ void IRQ016_Handler(void)
   ** \brief Int No.017 IRQ handler
   **
   ******************************************************************************/
@@ -268,7 +356,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int017_IRQn])
      {
-@@ -627,7 +631,7 @@ void IRQ017_Handler(void)
+         IrqHandler[Int017_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -627,11 +652,12 @@ void IRQ017_Handler(void)
   ** \brief Int No.018 IRQ handler
   **
   ******************************************************************************/
@@ -277,7 +370,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int018_IRQn])
      {
-@@ -640,7 +644,7 @@ void IRQ018_Handler(void)
+         IrqHandler[Int018_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -640,11 +666,12 @@ void IRQ018_Handler(void)
   ** \brief Int No.019 IRQ handler
   **
   ******************************************************************************/
@@ -286,7 +384,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int019_IRQn])
      {
-@@ -653,7 +657,7 @@ void IRQ019_Handler(void)
+         IrqHandler[Int019_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -653,11 +680,12 @@ void IRQ019_Handler(void)
   ** \brief Int No.020 IRQ handler
   **
   ******************************************************************************/
@@ -295,7 +398,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int020_IRQn])
      {
-@@ -666,7 +670,7 @@ void IRQ020_Handler(void)
+         IrqHandler[Int020_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -666,11 +694,12 @@ void IRQ020_Handler(void)
   ** \brief Int No.021 IRQ handler
   **
   ******************************************************************************/
@@ -304,7 +412,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int021_IRQn])
      {
-@@ -679,7 +683,7 @@ void IRQ021_Handler(void)
+         IrqHandler[Int021_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -679,11 +708,12 @@ void IRQ021_Handler(void)
   ** \brief Int No.022 IRQ handler
   **
   ******************************************************************************/
@@ -313,7 +426,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int022_IRQn])
      {
-@@ -692,7 +696,7 @@ void IRQ022_Handler(void)
+         IrqHandler[Int022_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -692,11 +722,12 @@ void IRQ022_Handler(void)
   ** \brief Int No.023 IRQ handler
   **
   ******************************************************************************/
@@ -322,7 +440,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int023_IRQn])
      {
-@@ -705,7 +709,7 @@ void IRQ023_Handler(void)
+         IrqHandler[Int023_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -705,11 +736,12 @@ void IRQ023_Handler(void)
   ** \brief Int No.024 IRQ handler
   **
   ******************************************************************************/
@@ -331,7 +454,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int024_IRQn])
      {
-@@ -718,7 +722,7 @@ void IRQ024_Handler(void)
+         IrqHandler[Int024_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -718,11 +750,12 @@ void IRQ024_Handler(void)
   ** \brief Int No.025 IRQ handler
   **
   ******************************************************************************/
@@ -340,7 +468,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int025_IRQn])
      {
-@@ -731,7 +735,7 @@ void IRQ025_Handler(void)
+         IrqHandler[Int025_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -731,11 +764,12 @@ void IRQ025_Handler(void)
   ** \brief Int No.026 IRQ handler
   **
   ******************************************************************************/
@@ -349,7 +482,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int026_IRQn])
      {
-@@ -744,7 +748,7 @@ void IRQ026_Handler(void)
+         IrqHandler[Int026_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -744,11 +778,12 @@ void IRQ026_Handler(void)
   ** \brief Int No.027 IRQ handler
   **
   ******************************************************************************/
@@ -358,7 +496,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int027_IRQn])
      {
-@@ -757,7 +761,7 @@ void IRQ027_Handler(void)
+         IrqHandler[Int027_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -757,11 +792,12 @@ void IRQ027_Handler(void)
   ** \brief Int No.028 IRQ handler
   **
   ******************************************************************************/
@@ -367,7 +510,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int028_IRQn])
      {
-@@ -770,7 +774,7 @@ void IRQ028_Handler(void)
+         IrqHandler[Int028_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -770,11 +806,12 @@ void IRQ028_Handler(void)
   ** \brief Int No.029 IRQ handler
   **
   ******************************************************************************/
@@ -376,7 +524,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int029_IRQn])
      {
-@@ -783,7 +787,7 @@ void IRQ029_Handler(void)
+         IrqHandler[Int029_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -783,11 +820,12 @@ void IRQ029_Handler(void)
   ** \brief Int No.030 IRQ handler
   **
   ******************************************************************************/
@@ -385,7 +538,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int030_IRQn])
      {
-@@ -796,7 +800,7 @@ void IRQ030_Handler(void)
+         IrqHandler[Int030_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -796,11 +834,12 @@ void IRQ030_Handler(void)
   ** \brief Int No.031 IRQ handler
   **
   ******************************************************************************/
@@ -394,7 +552,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int031_IRQn])
      {
-@@ -809,7 +813,7 @@ void IRQ031_Handler(void)
+         IrqHandler[Int031_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -809,11 +848,12 @@ void IRQ031_Handler(void)
   ** \brief Int No.032 IRQ handler
   **
   ******************************************************************************/
@@ -403,7 +566,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int032_IRQn])
      {
-@@ -822,7 +826,7 @@ void IRQ032_Handler(void)
+         IrqHandler[Int032_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -822,11 +862,12 @@ void IRQ032_Handler(void)
   ** \brief Int No.033 IRQ handler
   **
   ******************************************************************************/
@@ -412,7 +580,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int033_IRQn])
      {
-@@ -835,7 +839,7 @@ void IRQ033_Handler(void)
+         IrqHandler[Int033_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -835,11 +876,12 @@ void IRQ033_Handler(void)
   ** \brief Int No.034 IRQ handler
   **
   ******************************************************************************/
@@ -421,7 +594,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int034_IRQn])
      {
-@@ -848,7 +852,7 @@ void IRQ034_Handler(void)
+         IrqHandler[Int034_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -848,11 +890,12 @@ void IRQ034_Handler(void)
   ** \brief Int No.035 IRQ handler
   **
   ******************************************************************************/
@@ -430,7 +608,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int035_IRQn])
      {
-@@ -861,7 +865,7 @@ void IRQ035_Handler(void)
+         IrqHandler[Int035_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -861,11 +904,12 @@ void IRQ035_Handler(void)
   ** \brief Int No.036 IRQ handler
   **
   ******************************************************************************/
@@ -439,7 +622,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int036_IRQn])
      {
-@@ -874,7 +878,7 @@ void IRQ036_Handler(void)
+         IrqHandler[Int036_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -874,11 +918,12 @@ void IRQ036_Handler(void)
   ** \brief Int No.037 IRQ handler
   **
   ******************************************************************************/
@@ -448,7 +636,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int037_IRQn])
      {
-@@ -887,7 +891,7 @@ void IRQ037_Handler(void)
+         IrqHandler[Int037_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -887,11 +932,12 @@ void IRQ037_Handler(void)
   ** \brief Int No.038 IRQ handler
   **
   ******************************************************************************/
@@ -457,7 +650,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int038_IRQn])
      {
-@@ -900,7 +904,7 @@ void IRQ038_Handler(void)
+         IrqHandler[Int038_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -900,11 +946,12 @@ void IRQ038_Handler(void)
   ** \brief Int No.039 IRQ handler
   **
   ******************************************************************************/
@@ -466,7 +664,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int039_IRQn])
      {
-@@ -913,7 +917,7 @@ void IRQ039_Handler(void)
+         IrqHandler[Int039_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -913,11 +960,12 @@ void IRQ039_Handler(void)
   ** \brief Int No.040 IRQ handler
   **
   ******************************************************************************/
@@ -475,7 +678,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int040_IRQn])
      {
-@@ -926,7 +930,7 @@ void IRQ040_Handler(void)
+         IrqHandler[Int040_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -926,11 +974,12 @@ void IRQ040_Handler(void)
   ** \brief Int No.041 IRQ handler
   **
   ******************************************************************************/
@@ -484,7 +692,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int041_IRQn])
      {
-@@ -939,7 +943,7 @@ void IRQ041_Handler(void)
+         IrqHandler[Int041_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -939,11 +988,12 @@ void IRQ041_Handler(void)
   ** \brief Int No.042 IRQ handler
   **
   ******************************************************************************/
@@ -493,7 +706,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int042_IRQn])
      {
-@@ -952,7 +956,7 @@ void IRQ042_Handler(void)
+         IrqHandler[Int042_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -952,11 +1002,12 @@ void IRQ042_Handler(void)
   ** \brief Int No.043 IRQ handler
   **
   ******************************************************************************/
@@ -502,7 +720,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int043_IRQn])
      {
-@@ -965,7 +969,7 @@ void IRQ043_Handler(void)
+         IrqHandler[Int043_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -965,11 +1016,12 @@ void IRQ043_Handler(void)
   ** \brief Int No.044 IRQ handler
   **
   ******************************************************************************/
@@ -511,7 +734,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int044_IRQn])
      {
-@@ -978,7 +982,7 @@ void IRQ044_Handler(void)
+         IrqHandler[Int044_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -978,11 +1030,12 @@ void IRQ044_Handler(void)
   ** \brief Int No.045 IRQ handler
   **
   ******************************************************************************/
@@ -520,7 +748,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int045_IRQn])
      {
-@@ -991,7 +995,7 @@ void IRQ045_Handler(void)
+         IrqHandler[Int045_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -991,11 +1044,12 @@ void IRQ045_Handler(void)
   ** \brief Int No.046 IRQ handler
   **
   ******************************************************************************/
@@ -529,7 +762,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int046_IRQn])
      {
-@@ -1004,7 +1008,7 @@ void IRQ046_Handler(void)
+         IrqHandler[Int046_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1004,11 +1058,12 @@ void IRQ046_Handler(void)
   ** \brief Int No.047 IRQ handler
   **
   ******************************************************************************/
@@ -538,7 +776,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int047_IRQn])
      {
-@@ -1017,7 +1021,7 @@ void IRQ047_Handler(void)
+         IrqHandler[Int047_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1017,11 +1072,12 @@ void IRQ047_Handler(void)
   ** \brief Int No.048 IRQ handler
   **
   ******************************************************************************/
@@ -547,7 +790,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int048_IRQn])
      {
-@@ -1030,7 +1034,7 @@ void IRQ048_Handler(void)
+         IrqHandler[Int048_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1030,11 +1086,12 @@ void IRQ048_Handler(void)
   ** \brief Int No.049 IRQ handler
   **
   ******************************************************************************/
@@ -556,7 +804,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int049_IRQn])
      {
-@@ -1043,7 +1047,7 @@ void IRQ049_Handler(void)
+         IrqHandler[Int049_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1043,11 +1100,12 @@ void IRQ049_Handler(void)
   ** \brief Int No.050 IRQ handler
   **
   ******************************************************************************/
@@ -565,7 +818,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int050_IRQn])
      {
-@@ -1056,7 +1060,7 @@ void IRQ050_Handler(void)
+         IrqHandler[Int050_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1056,11 +1114,12 @@ void IRQ050_Handler(void)
   ** \brief Int No.051 IRQ handler
   **
   ******************************************************************************/
@@ -574,7 +832,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int051_IRQn])
      {
-@@ -1069,7 +1073,7 @@ void IRQ051_Handler(void)
+         IrqHandler[Int051_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1069,11 +1128,12 @@ void IRQ051_Handler(void)
   ** \brief Int No.052 IRQ handler
   **
   ******************************************************************************/
@@ -583,7 +846,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int052_IRQn])
      {
-@@ -1082,7 +1086,7 @@ void IRQ052_Handler(void)
+         IrqHandler[Int052_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1082,11 +1142,12 @@ void IRQ052_Handler(void)
   ** \brief Int No.053 IRQ handler
   **
   ******************************************************************************/
@@ -592,7 +860,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int053_IRQn])
      {
-@@ -1095,7 +1099,7 @@ void IRQ053_Handler(void)
+         IrqHandler[Int053_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1095,11 +1156,12 @@ void IRQ053_Handler(void)
   ** \brief Int No.054 IRQ handler
   **
   ******************************************************************************/
@@ -601,7 +874,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int054_IRQn])
      {
-@@ -1108,7 +1112,7 @@ void IRQ054_Handler(void)
+         IrqHandler[Int054_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1108,11 +1170,12 @@ void IRQ054_Handler(void)
   ** \brief Int No.055 IRQ handler
   **
   ******************************************************************************/
@@ -610,7 +888,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int055_IRQn])
      {
-@@ -1121,7 +1125,7 @@ void IRQ055_Handler(void)
+         IrqHandler[Int055_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1121,11 +1184,12 @@ void IRQ055_Handler(void)
   ** \brief Int No.056 IRQ handler
   **
   ******************************************************************************/
@@ -619,7 +902,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int056_IRQn])
      {
-@@ -1134,7 +1138,7 @@ void IRQ056_Handler(void)
+         IrqHandler[Int056_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1134,11 +1198,12 @@ void IRQ056_Handler(void)
   ** \brief Int No.057 IRQ handler
   **
   ******************************************************************************/
@@ -628,7 +916,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int057_IRQn])
      {
-@@ -1147,7 +1151,7 @@ void IRQ057_Handler(void)
+         IrqHandler[Int057_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1147,11 +1212,12 @@ void IRQ057_Handler(void)
   ** \brief Int No.058 IRQ handler
   **
   ******************************************************************************/
@@ -637,7 +930,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int058_IRQn])
      {
-@@ -1160,7 +1164,7 @@ void IRQ058_Handler(void)
+         IrqHandler[Int058_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1160,11 +1226,12 @@ void IRQ058_Handler(void)
   ** \brief Int No.059 IRQ handler
   **
   ******************************************************************************/
@@ -646,7 +944,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int059_IRQn])
      {
-@@ -1173,7 +1177,7 @@ void IRQ059_Handler(void)
+         IrqHandler[Int059_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1173,11 +1240,12 @@ void IRQ059_Handler(void)
   ** \brief Int No.060 IRQ handler
   **
   ******************************************************************************/
@@ -655,7 +958,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int060_IRQn])
      {
-@@ -1186,7 +1190,7 @@ void IRQ060_Handler(void)
+         IrqHandler[Int060_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1186,11 +1254,12 @@ void IRQ060_Handler(void)
   ** \brief Int No.061 IRQ handler
   **
   ******************************************************************************/
@@ -664,7 +972,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int061_IRQn])
      {
-@@ -1199,7 +1203,7 @@ void IRQ061_Handler(void)
+         IrqHandler[Int061_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1199,11 +1268,12 @@ void IRQ061_Handler(void)
   ** \brief Int No.062 IRQ handler
   **
   ******************************************************************************/
@@ -673,7 +986,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int062_IRQn])
      {
-@@ -1212,7 +1216,7 @@ void IRQ062_Handler(void)
+         IrqHandler[Int062_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1212,11 +1282,12 @@ void IRQ062_Handler(void)
   ** \brief Int No.063 IRQ handler
   **
   ******************************************************************************/
@@ -682,7 +1000,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int063_IRQn])
      {
-@@ -1225,7 +1229,7 @@ void IRQ063_Handler(void)
+         IrqHandler[Int063_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1225,11 +1296,12 @@ void IRQ063_Handler(void)
   ** \brief Int No.064 IRQ handler
   **
   ******************************************************************************/
@@ -691,7 +1014,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int064_IRQn])
      {
-@@ -1238,7 +1242,7 @@ void IRQ064_Handler(void)
+         IrqHandler[Int064_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1238,11 +1310,12 @@ void IRQ064_Handler(void)
   ** \brief Int No.065 IRQ handler
   **
   ******************************************************************************/
@@ -700,7 +1028,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int065_IRQn])
      {
-@@ -1251,7 +1255,7 @@ void IRQ065_Handler(void)
+         IrqHandler[Int065_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1251,11 +1324,12 @@ void IRQ065_Handler(void)
   ** \brief Int No.066 IRQ handler
   **
   ******************************************************************************/
@@ -709,7 +1042,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int066_IRQn])
      {
-@@ -1264,7 +1268,7 @@ void IRQ066_Handler(void)
+         IrqHandler[Int066_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1264,11 +1338,12 @@ void IRQ066_Handler(void)
   ** \brief Int No.067 IRQ handler
   **
   ******************************************************************************/
@@ -718,7 +1056,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int067_IRQn])
      {
-@@ -1277,7 +1281,7 @@ void IRQ067_Handler(void)
+         IrqHandler[Int067_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1277,11 +1352,12 @@ void IRQ067_Handler(void)
   ** \brief Int No.068 IRQ handler
   **
   ******************************************************************************/
@@ -727,7 +1070,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int068_IRQn])
      {
-@@ -1290,7 +1294,7 @@ void IRQ068_Handler(void)
+         IrqHandler[Int068_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1290,11 +1366,12 @@ void IRQ068_Handler(void)
   ** \brief Int No.069 IRQ handler
   **
   ******************************************************************************/
@@ -736,7 +1084,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int069_IRQn])
      {
-@@ -1303,7 +1307,7 @@ void IRQ069_Handler(void)
+         IrqHandler[Int069_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1303,11 +1380,12 @@ void IRQ069_Handler(void)
   ** \brief Int No.070 IRQ handler
   **
   ******************************************************************************/
@@ -745,7 +1098,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int070_IRQn])
      {
-@@ -1316,7 +1320,7 @@ void IRQ070_Handler(void)
+         IrqHandler[Int070_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1316,11 +1394,12 @@ void IRQ070_Handler(void)
   ** \brief Int No.071 IRQ handler
   **
   ******************************************************************************/
@@ -754,7 +1112,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int071_IRQn])
      {
-@@ -1329,7 +1333,7 @@ void IRQ071_Handler(void)
+         IrqHandler[Int071_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1329,11 +1408,12 @@ void IRQ071_Handler(void)
   ** \brief Int No.072 IRQ handler
   **
   ******************************************************************************/
@@ -763,7 +1126,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int072_IRQn])
      {
-@@ -1342,7 +1346,7 @@ void IRQ072_Handler(void)
+         IrqHandler[Int072_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1342,11 +1422,12 @@ void IRQ072_Handler(void)
   ** \brief Int No.073 IRQ handler
   **
   ******************************************************************************/
@@ -772,7 +1140,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int073_IRQn])
      {
-@@ -1355,7 +1359,7 @@ void IRQ073_Handler(void)
+         IrqHandler[Int073_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1355,11 +1436,12 @@ void IRQ073_Handler(void)
   ** \brief Int No.074 IRQ handler
   **
   ******************************************************************************/
@@ -781,7 +1154,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int074_IRQn])
      {
-@@ -1368,7 +1372,7 @@ void IRQ074_Handler(void)
+         IrqHandler[Int074_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1368,11 +1450,12 @@ void IRQ074_Handler(void)
   ** \brief Int No.075 IRQ handler
   **
   ******************************************************************************/
@@ -790,7 +1168,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int075_IRQn])
      {
-@@ -1381,7 +1385,7 @@ void IRQ075_Handler(void)
+         IrqHandler[Int075_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1381,11 +1464,12 @@ void IRQ075_Handler(void)
   ** \brief Int No.076 IRQ handler
   **
   ******************************************************************************/
@@ -799,7 +1182,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int076_IRQn])
      {
-@@ -1394,7 +1398,7 @@ void IRQ076_Handler(void)
+         IrqHandler[Int076_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1394,11 +1478,12 @@ void IRQ076_Handler(void)
   ** \brief Int No.077 IRQ handler
   **
   ******************************************************************************/
@@ -808,7 +1196,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int077_IRQn])
      {
-@@ -1407,7 +1411,7 @@ void IRQ077_Handler(void)
+         IrqHandler[Int077_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1407,11 +1492,12 @@ void IRQ077_Handler(void)
   ** \brief Int No.078 IRQ handler
   **
   ******************************************************************************/
@@ -817,7 +1210,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int078_IRQn])
      {
-@@ -1420,7 +1424,7 @@ void IRQ078_Handler(void)
+         IrqHandler[Int078_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1420,11 +1506,12 @@ void IRQ078_Handler(void)
   ** \brief Int No.079 IRQ handler
   **
   ******************************************************************************/
@@ -826,7 +1224,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int079_IRQn])
      {
-@@ -1433,7 +1437,7 @@ void IRQ079_Handler(void)
+         IrqHandler[Int079_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1433,11 +1520,12 @@ void IRQ079_Handler(void)
   ** \brief Int No.080 IRQ handler
   **
   ******************************************************************************/
@@ -835,7 +1238,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int080_IRQn])
      {
-@@ -1446,7 +1450,7 @@ void IRQ080_Handler(void)
+         IrqHandler[Int080_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1446,11 +1534,12 @@ void IRQ080_Handler(void)
   ** \brief Int No.081 IRQ handler
   **
   ******************************************************************************/
@@ -844,7 +1252,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int081_IRQn])
      {
-@@ -1459,7 +1463,7 @@ void IRQ081_Handler(void)
+         IrqHandler[Int081_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1459,11 +1548,12 @@ void IRQ081_Handler(void)
   ** \brief Int No.082 IRQ handler
   **
   ******************************************************************************/
@@ -853,7 +1266,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int082_IRQn])
      {
-@@ -1472,7 +1476,7 @@ void IRQ082_Handler(void)
+         IrqHandler[Int082_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1472,11 +1562,12 @@ void IRQ082_Handler(void)
   ** \brief Int No.083 IRQ handler
   **
   ******************************************************************************/
@@ -862,7 +1280,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int083_IRQn])
      {
-@@ -1485,7 +1489,7 @@ void IRQ083_Handler(void)
+         IrqHandler[Int083_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1485,11 +1576,12 @@ void IRQ083_Handler(void)
   ** \brief Int No.084 IRQ handler
   **
   ******************************************************************************/
@@ -871,7 +1294,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int084_IRQn])
      {
-@@ -1498,7 +1502,7 @@ void IRQ084_Handler(void)
+         IrqHandler[Int084_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1498,11 +1590,12 @@ void IRQ084_Handler(void)
   ** \brief Int No.085 IRQ handler
   **
   ******************************************************************************/
@@ -880,7 +1308,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int085_IRQn])
      {
-@@ -1511,7 +1515,7 @@ void IRQ085_Handler(void)
+         IrqHandler[Int085_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1511,11 +1604,12 @@ void IRQ085_Handler(void)
   ** \brief Int No.086 IRQ handler
   **
   ******************************************************************************/
@@ -889,7 +1322,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int086_IRQn])
      {
-@@ -1524,7 +1528,7 @@ void IRQ086_Handler(void)
+         IrqHandler[Int086_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1524,11 +1618,12 @@ void IRQ086_Handler(void)
   ** \brief Int No.087 IRQ handler
   **
   ******************************************************************************/
@@ -898,7 +1336,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int087_IRQn])
      {
-@@ -1537,7 +1541,7 @@ void IRQ087_Handler(void)
+         IrqHandler[Int087_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1537,11 +1632,12 @@ void IRQ087_Handler(void)
   ** \brief Int No.088 IRQ handler
   **
   ******************************************************************************/
@@ -907,7 +1350,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int088_IRQn])
      {
-@@ -1550,7 +1554,7 @@ void IRQ088_Handler(void)
+         IrqHandler[Int088_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1550,11 +1646,12 @@ void IRQ088_Handler(void)
   ** \brief Int No.089 IRQ handler
   **
   ******************************************************************************/
@@ -916,7 +1364,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int089_IRQn])
      {
-@@ -1563,7 +1567,7 @@ void IRQ089_Handler(void)
+         IrqHandler[Int089_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1563,11 +1660,12 @@ void IRQ089_Handler(void)
   ** \brief Int No.090 IRQ handler
   **
   ******************************************************************************/
@@ -925,7 +1378,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int090_IRQn])
      {
-@@ -1576,7 +1580,7 @@ void IRQ090_Handler(void)
+         IrqHandler[Int090_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1576,11 +1674,12 @@ void IRQ090_Handler(void)
   ** \brief Int No.091 IRQ handler
   **
   ******************************************************************************/
@@ -934,7 +1392,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int091_IRQn])
      {
-@@ -1589,7 +1593,7 @@ void IRQ091_Handler(void)
+         IrqHandler[Int091_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1589,11 +1688,12 @@ void IRQ091_Handler(void)
   ** \brief Int No.092 IRQ handler
   **
   ******************************************************************************/
@@ -943,7 +1406,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int092_IRQn])
      {
-@@ -1602,7 +1606,7 @@ void IRQ092_Handler(void)
+         IrqHandler[Int092_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1602,11 +1702,12 @@ void IRQ092_Handler(void)
   ** \brief Int No.093 IRQ handler
   **
   ******************************************************************************/
@@ -952,7 +1420,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int093_IRQn])
      {
-@@ -1615,7 +1619,7 @@ void IRQ093_Handler(void)
+         IrqHandler[Int093_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1615,11 +1716,12 @@ void IRQ093_Handler(void)
   ** \brief Int No.094 IRQ handler
   **
   ******************************************************************************/
@@ -961,7 +1434,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int094_IRQn])
      {
-@@ -1628,7 +1632,7 @@ void IRQ094_Handler(void)
+         IrqHandler[Int094_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1628,11 +1730,12 @@ void IRQ094_Handler(void)
   ** \brief Int No.095 IRQ handler
   **
   ******************************************************************************/
@@ -970,7 +1448,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int095_IRQn])
      {
-@@ -1641,7 +1645,7 @@ void IRQ095_Handler(void)
+         IrqHandler[Int095_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1641,11 +1744,12 @@ void IRQ095_Handler(void)
   ** \brief Int No.096 IRQ handler
   **
   ******************************************************************************/
@@ -979,7 +1462,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int096_IRQn])
      {
-@@ -1654,7 +1658,7 @@ void IRQ096_Handler(void)
+         IrqHandler[Int096_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1654,11 +1758,12 @@ void IRQ096_Handler(void)
   ** \brief Int No.097 IRQ handler
   **
   ******************************************************************************/
@@ -988,7 +1476,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int097_IRQn])
      {
-@@ -1667,7 +1671,7 @@ void IRQ097_Handler(void)
+         IrqHandler[Int097_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1667,11 +1772,12 @@ void IRQ097_Handler(void)
   ** \brief Int No.098 IRQ handler
   **
   ******************************************************************************/
@@ -997,7 +1490,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int098_IRQn])
      {
-@@ -1680,7 +1684,7 @@ void IRQ098_Handler(void)
+         IrqHandler[Int098_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1680,11 +1786,12 @@ void IRQ098_Handler(void)
   ** \brief Int No.099 IRQ handler
   **
   ******************************************************************************/
@@ -1006,7 +1504,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int099_IRQn])
      {
-@@ -1693,7 +1697,7 @@ void IRQ099_Handler(void)
+         IrqHandler[Int099_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1693,11 +1800,12 @@ void IRQ099_Handler(void)
   ** \brief Int No.100 IRQ handler
   **
   ******************************************************************************/
@@ -1015,7 +1518,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int100_IRQn])
      {
-@@ -1706,7 +1710,7 @@ void IRQ100_Handler(void)
+         IrqHandler[Int100_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1706,11 +1814,12 @@ void IRQ100_Handler(void)
   ** \brief Int No.101 IRQ handler
   **
   ******************************************************************************/
@@ -1024,7 +1532,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int101_IRQn])
      {
-@@ -1719,7 +1723,7 @@ void IRQ101_Handler(void)
+         IrqHandler[Int101_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1719,11 +1828,12 @@ void IRQ101_Handler(void)
   ** \brief Int No.102 IRQ handler
   **
   ******************************************************************************/
@@ -1033,7 +1546,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int102_IRQn])
      {
-@@ -1732,7 +1736,7 @@ void IRQ102_Handler(void)
+         IrqHandler[Int102_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1732,11 +1842,12 @@ void IRQ102_Handler(void)
   ** \brief Int No.103 IRQ handler
   **
   ******************************************************************************/
@@ -1042,7 +1560,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int103_IRQn])
      {
-@@ -1745,7 +1749,7 @@ void IRQ103_Handler(void)
+         IrqHandler[Int103_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1745,11 +1856,12 @@ void IRQ103_Handler(void)
   ** \brief Int No.104 IRQ handler
   **
   ******************************************************************************/
@@ -1051,7 +1574,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int104_IRQn])
      {
-@@ -1758,7 +1762,7 @@ void IRQ104_Handler(void)
+         IrqHandler[Int104_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1758,11 +1870,12 @@ void IRQ104_Handler(void)
   ** \brief Int No.105 IRQ handler
   **
   ******************************************************************************/
@@ -1060,7 +1588,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int105_IRQn])
      {
-@@ -1771,7 +1775,7 @@ void IRQ105_Handler(void)
+         IrqHandler[Int105_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1771,11 +1884,12 @@ void IRQ105_Handler(void)
   ** \brief Int No.106 IRQ handler
   **
   ******************************************************************************/
@@ -1069,7 +1602,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int106_IRQn])
      {
-@@ -1784,7 +1788,7 @@ void IRQ106_Handler(void)
+         IrqHandler[Int106_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1784,11 +1898,12 @@ void IRQ106_Handler(void)
   ** \brief Int No.107 IRQ handler
   **
   ******************************************************************************/
@@ -1078,7 +1616,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int107_IRQn])
      {
-@@ -1797,7 +1801,7 @@ void IRQ107_Handler(void)
+         IrqHandler[Int107_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1797,11 +1912,12 @@ void IRQ107_Handler(void)
   ** \brief Int No.108 IRQ handler
   **
   ******************************************************************************/
@@ -1087,7 +1630,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int108_IRQn])
      {
-@@ -1810,7 +1814,7 @@ void IRQ108_Handler(void)
+         IrqHandler[Int108_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1810,11 +1926,12 @@ void IRQ108_Handler(void)
   ** \brief Int No.109 IRQ handler
   **
   ******************************************************************************/
@@ -1096,7 +1644,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int109_IRQn])
      {
-@@ -1823,7 +1827,7 @@ void IRQ109_Handler(void)
+         IrqHandler[Int109_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1823,11 +1940,12 @@ void IRQ109_Handler(void)
   ** \brief Int No.110 IRQ handler
   **
   ******************************************************************************/
@@ -1105,7 +1658,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int110_IRQn])
      {
-@@ -1836,7 +1840,7 @@ void IRQ110_Handler(void)
+         IrqHandler[Int110_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1836,11 +1954,12 @@ void IRQ110_Handler(void)
   ** \brief Int No.111 IRQ handler
   **
   ******************************************************************************/
@@ -1114,7 +1672,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int111_IRQn])
      {
-@@ -1849,7 +1853,7 @@ void IRQ111_Handler(void)
+         IrqHandler[Int111_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1849,11 +1968,12 @@ void IRQ111_Handler(void)
   ** \brief Int No.112 IRQ handler
   **
   ******************************************************************************/
@@ -1123,7 +1686,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int112_IRQn])
      {
-@@ -1862,7 +1866,7 @@ void IRQ112_Handler(void)
+         IrqHandler[Int112_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1862,11 +1982,12 @@ void IRQ112_Handler(void)
   ** \brief Int No.113 IRQ handler
   **
   ******************************************************************************/
@@ -1132,7 +1700,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int113_IRQn])
      {
-@@ -1875,7 +1879,7 @@ void IRQ113_Handler(void)
+         IrqHandler[Int113_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1875,11 +1996,12 @@ void IRQ113_Handler(void)
   ** \brief Int No.114 IRQ handler
   **
   ******************************************************************************/
@@ -1141,7 +1714,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int114_IRQn])
      {
-@@ -1888,7 +1892,7 @@ void IRQ114_Handler(void)
+         IrqHandler[Int114_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1888,11 +2010,12 @@ void IRQ114_Handler(void)
   ** \brief Int No.115 IRQ handler
   **
   ******************************************************************************/
@@ -1150,7 +1728,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int115_IRQn])
      {
-@@ -1901,7 +1905,7 @@ void IRQ115_Handler(void)
+         IrqHandler[Int115_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1901,11 +2024,12 @@ void IRQ115_Handler(void)
   ** \brief Int No.116 IRQ handler
   **
   ******************************************************************************/
@@ -1159,7 +1742,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int116_IRQn])
      {
-@@ -1914,7 +1918,7 @@ void IRQ116_Handler(void)
+         IrqHandler[Int116_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1914,11 +2038,12 @@ void IRQ116_Handler(void)
   ** \brief Int No.117 IRQ handler
   **
   ******************************************************************************/
@@ -1168,7 +1756,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int117_IRQn])
      {
-@@ -1927,7 +1931,7 @@ void IRQ117_Handler(void)
+         IrqHandler[Int117_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1927,11 +2052,12 @@ void IRQ117_Handler(void)
   ** \brief Int No.118 IRQ handler
   **
   ******************************************************************************/
@@ -1177,7 +1770,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int118_IRQn])
      {
-@@ -1940,7 +1944,7 @@ void IRQ118_Handler(void)
+         IrqHandler[Int118_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1940,11 +2066,12 @@ void IRQ118_Handler(void)
   ** \brief Int No.119 IRQ handler
   **
   ******************************************************************************/
@@ -1186,7 +1784,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int119_IRQn])
      {
-@@ -1953,7 +1957,7 @@ void IRQ119_Handler(void)
+         IrqHandler[Int119_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1953,11 +2080,12 @@ void IRQ119_Handler(void)
   ** \brief Int No.120 IRQ handler
   **
   ******************************************************************************/
@@ -1195,7 +1798,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int120_IRQn])
      {
-@@ -1966,7 +1970,7 @@ void IRQ120_Handler(void)
+         IrqHandler[Int120_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1966,11 +2094,12 @@ void IRQ120_Handler(void)
   ** \brief Int No.121 IRQ handler
   **
   ******************************************************************************/
@@ -1204,7 +1812,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int121_IRQn])
      {
-@@ -1979,7 +1983,7 @@ void IRQ121_Handler(void)
+         IrqHandler[Int121_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1979,11 +2108,12 @@ void IRQ121_Handler(void)
   ** \brief Int No.122 IRQ handler
   **
   ******************************************************************************/
@@ -1213,7 +1826,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int122_IRQn])
      {
-@@ -1992,7 +1996,7 @@ void IRQ122_Handler(void)
+         IrqHandler[Int122_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -1992,11 +2122,12 @@ void IRQ122_Handler(void)
   ** \brief Int No.123 IRQ handler
   **
   ******************************************************************************/
@@ -1222,7 +1840,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int123_IRQn])
      {
-@@ -2005,7 +2009,7 @@ void IRQ123_Handler(void)
+         IrqHandler[Int123_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -2005,11 +2136,12 @@ void IRQ123_Handler(void)
   ** \brief Int No.124 IRQ handler
   **
   ******************************************************************************/
@@ -1231,7 +1854,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int124_IRQn])
      {
-@@ -2018,7 +2022,7 @@ void IRQ124_Handler(void)
+         IrqHandler[Int124_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -2018,11 +2150,12 @@ void IRQ124_Handler(void)
   ** \brief Int No.125 IRQ handler
   **
   ******************************************************************************/
@@ -1240,7 +1868,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int125_IRQn])
      {
-@@ -2031,7 +2035,7 @@ void IRQ125_Handler(void)
+         IrqHandler[Int125_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -2031,11 +2164,12 @@ void IRQ125_Handler(void)
   ** \brief Int No.126 IRQ handler
   **
   ******************************************************************************/
@@ -1249,7 +1882,12 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int126_IRQn])
      {
-@@ -2044,7 +2048,7 @@ void IRQ126_Handler(void)
+         IrqHandler[Int126_IRQn]();
++        __DSB();
+     }
+ }
+ 
+@@ -2044,21 +2178,24 @@ void IRQ126_Handler(void)
   ** \brief Int No.127 IRQ handler
   **
   ******************************************************************************/
@@ -1258,7 +1896,8 @@ index 4ff9687..2adf282 100644
  {
      if (NULL != IrqHandler[Int127_IRQn])
      {
-@@ -2052,13 +2056,15 @@ void IRQ127_Handler(void)
+         IrqHandler[Int127_IRQn]();
++        __DSB();
      }
  }
  
@@ -1275,7 +1914,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t VSSEL128 = M4_INTC->VSSEL128;
  
-@@ -2150,7 +2156,7 @@ void IRQ128_Handler(void)
+@@ -2150,7 +2287,7 @@ void IRQ128_Handler(void)
   ** \brief Int No.129 share IRQ handler
   **
   ******************************************************************************/
@@ -1284,7 +1923,35 @@ index 4ff9687..2adf282 100644
  {
      uint32_t VSSEL129 =M4_INTC->VSSEL129;
      uint32_t u32Tmp1 = 0ul;
-@@ -2428,7 +2434,7 @@ void IRQ129_Handler(void)
+@@ -2299,7 +2436,8 @@ void IRQ129_Handler(void)
+         /* DMA2 ch.1 Block Tx completed */
+         if (0ul == bM4_DMA2_INTMASK1_MSKBTC1)
+         {
+-            if ((1ul == bM4_DMA1_INTSTAT1_BTC1) && (VSSEL129 & BIT_MASK_13))
++            /* DMA2 block transfer complete must test the DMA2 status bit (was DMA1: copy/paste error). */
++            if ((1ul == bM4_DMA2_INTSTAT1_BTC1) && (VSSEL129 & BIT_MASK_13))
+             {
+                 Dma2Btc1_IrqHandler();
+             }
+@@ -2325,7 +2463,7 @@ void IRQ129_Handler(void)
+         /* DMA2 ch.2 Block Tx completed */
+         if (0ul == bM4_DMA2_INTMASK1_MSKBTC2)
+         {
+-            if ((1ul == bM4_DMA1_INTSTAT1_BTC2) && (VSSEL129 & BIT_MASK_14))
++            if ((1ul == bM4_DMA2_INTSTAT1_BTC2) && (VSSEL129 & BIT_MASK_14))
+             {
+                 Dma2Btc2_IrqHandler();
+             }
+@@ -2351,7 +2489,7 @@ void IRQ129_Handler(void)
+         /* DMA2 ch.3 Block Tx completed */
+         if (0ul == bM4_DMA2_INTMASK1_MSKBTC3)
+         {
+-            if ((1ul == bM4_DMA1_INTSTAT1_BTC3) && (VSSEL129 & BIT_MASK_15))
++            if ((1ul == bM4_DMA2_INTSTAT1_BTC3) && (VSSEL129 & BIT_MASK_15))
+             {
+                 Dma2Btc3_IrqHandler();
+             }
+@@ -2428,7 +2566,7 @@ void IRQ129_Handler(void)
   ** \brief Int No.130 share IRQ handler
   **
   ******************************************************************************/
@@ -1293,7 +1960,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t VSSEL130 = M4_INTC->VSSEL130;
      /* Timer0 Ch. 1 A compare match */
-@@ -2488,7 +2494,7 @@ void IRQ130_Handler(void)
+@@ -2488,7 +2626,7 @@ void IRQ130_Handler(void)
   ** \brief Int No.131 share IRQ handler
   **
   ******************************************************************************/
@@ -1302,7 +1969,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t VSSEL131 = M4_INTC->VSSEL131;
      uint32_t u32Tmp1 = 0ul;
-@@ -2672,7 +2678,7 @@ void IRQ131_Handler(void)
+@@ -2672,7 +2810,7 @@ void IRQ131_Handler(void)
   ** \brief Int No.132 share IRQ handler
   **
   ******************************************************************************/
@@ -1311,7 +1978,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t VSSEL132 = M4_INTC->VSSEL132;
      uint32_t u32Tmp1 = 0ul;
-@@ -2770,7 +2776,7 @@ void IRQ132_Handler(void)
+@@ -2770,7 +2908,7 @@ void IRQ132_Handler(void)
   ** \brief Int No.136 share IRQ handler
   **
   ******************************************************************************/
@@ -1320,7 +1987,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t u32Tmp1 = 0ul;
      uint32_t u32Tmp2 = 0ul;
-@@ -2962,7 +2968,7 @@ void IRQ136_Handler(void)
+@@ -2962,7 +3100,7 @@ void IRQ136_Handler(void)
   ** \brief Int No.137 share IRQ handler
   **
   ******************************************************************************/
@@ -1329,7 +1996,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t u32Tmp1 = 0ul;
      uint32_t u32Tmp2 = 0ul;
-@@ -3130,7 +3136,7 @@ void IRQ137_Handler(void)
+@@ -3130,7 +3268,7 @@ void IRQ137_Handler(void)
   ** \brief Int No.138 share IRQ handler
   **
   ******************************************************************************/
@@ -1338,7 +2005,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t u32Tmp1 = 0u;
      uint32_t VSSEL138 = M4_INTC->VSSEL138;
-@@ -3271,7 +3277,7 @@ void IRQ138_Handler(void)
+@@ -3271,7 +3409,7 @@ void IRQ138_Handler(void)
   ** \brief Int No.139 share IRQ handler
   **
   ******************************************************************************/
@@ -1347,7 +2014,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t u32Tmp1 = 0u;
      uint32_t VSSEL139 = M4_INTC->VSSEL139;
-@@ -3347,7 +3353,7 @@ void IRQ139_Handler(void)
+@@ -3347,7 +3485,7 @@ void IRQ139_Handler(void)
   ** \brief Int No.140 share IRQ handler
   **
   ******************************************************************************/
@@ -1356,7 +2023,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t VSSEL140 = M4_INTC->VSSEL140;
      uint32_t u32Tmp1 = 0u;
-@@ -3484,7 +3490,7 @@ void IRQ140_Handler(void)
+@@ -3484,7 +3622,7 @@ void IRQ140_Handler(void)
   ** \brief Int No.141 share IRQ handler
   **
   ******************************************************************************/
@@ -1365,7 +2032,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t  VSSEL141 = M4_INTC->VSSEL141;
      uint32_t u32Tmp1 = 0ul;
-@@ -3635,7 +3641,7 @@ void IRQ141_Handler(void)
+@@ -3635,7 +3773,7 @@ void IRQ141_Handler(void)
   ** \brief Int No.142 share IRQ handler
   **
   ******************************************************************************/
@@ -1374,7 +2041,7 @@ index 4ff9687..2adf282 100644
  {
      uint32_t u32VSSEL142 = M4_INTC->VSSEL142;
      uint16_t u16Tmp = 0u;
-@@ -3712,7 +3718,7 @@ void IRQ142_Handler(void)
+@@ -3712,7 +3850,7 @@ void IRQ142_Handler(void)
   ** \brief Int No.143 share IRQ handler
   **
   ******************************************************************************/

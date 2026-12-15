@@ -127,6 +127,17 @@
  * Local variable definitions ('static')
  ******************************************************************************/
 
+/* Busy-wait limits (loop iterations) for the flash state machine. The HDSC
+   2.2.0 code used 0x1000 everywhere and did not leave the loop on timeout:
+   a sector erase (milliseconds) then returned ErrorTimeout although it
+   succeeded, and a stuck flash hung forever. These limits are sized for the
+   fastest core clock (200 MHz, about one iteration per cycle) and the
+   datasheet times with margin, as the XHSC v3 driver does (erase HCLK/50,
+   program HCLK/20000); at slower clocks they only wait longer. */
+#define EFM_PGM_TIMEOUT                 (0x00010000ul)
+#define EFM_ERASE_TIMEOUT               (0x00800000ul)
+#define EFM_MASS_ERASE_TIMEOUT          (0x02000000ul)
+
 /*******************************************************************************
  * Function implementation - global ('extern') and local ('static')
  ******************************************************************************/
@@ -319,14 +330,14 @@ void EFM_ErasePgmCmd(en_functional_state_t enNewState)
 en_result_t EFM_SetErasePgmMode(uint32_t u32Mode)
 {
     en_result_t enRet = Ok;
-    uint16_t u16Timeout = 0u;
+    uint32_t u32Timeout = 0ul;
 
     DDL_ASSERT(IS_VALID_ERASE_PGM_MD(u32Mode));
 
     while(1ul != M4_EFM->FSR_f.RDY)
     {
-        u16Timeout++;
-        if(u16Timeout > 0x1000u)
+        u32Timeout++;
+        if(u32Timeout > EFM_MASS_ERASE_TIMEOUT)
         {
             enRet = ErrorTimeout;
             break;
@@ -532,7 +543,7 @@ en_result_t EFM_SingleProgram(uint32_t u32Addr, uint32_t u32Data)
 {
     en_result_t enRet = Ok;
     uint8_t u8tmp;
-    uint16_t u16Timeout = 0u;
+    uint32_t u32Timeout = 0ul;
 
     DDL_ASSERT(IS_VALID_FLASH_ADDR(u32Addr));
 
@@ -554,10 +565,11 @@ en_result_t EFM_SingleProgram(uint32_t u32Addr, uint32_t u32Data)
 
     while(1ul != M4_EFM->FSR_f.RDY)
     {
-        u16Timeout++;
-        if(u16Timeout > 0x1000u)
+        u32Timeout++;
+        if(u32Timeout > EFM_PGM_TIMEOUT)
         {
             enRet = ErrorTimeout;
+            break;
         }
     }
 
@@ -593,7 +605,7 @@ en_result_t EFM_SingleProgramRB(uint32_t u32Addr, uint32_t u32Data)
 {
     en_result_t enRet = Ok;
     uint8_t u8tmp = 0u;
-    uint16_t u16Timeout = 0u;
+    uint32_t u32Timeout = 0ul;
 
     DDL_ASSERT(IS_VALID_FLASH_ADDR(u32Addr));
 
@@ -615,10 +627,11 @@ en_result_t EFM_SingleProgramRB(uint32_t u32Addr, uint32_t u32Data)
 
     while(1ul != M4_EFM->FSR_f.RDY)
     {
-        u16Timeout++;
-        if(u16Timeout > 0x1000u)
+        u32Timeout++;
+        if(u32Timeout > EFM_PGM_TIMEOUT)
         {
             enRet = ErrorTimeout;
+            break;
         }
     }
 
@@ -671,7 +684,7 @@ en_result_t EFM_SequenceProgram(uint32_t u32Addr, uint32_t u32Len, void *pBuf)
     en_result_t enRet = Ok;
     uint8_t u8tmp;
     uint32_t i;
-    uint16_t u16Timeout = 0u;
+    uint32_t u32Timeout = 0ul;
     uint32_t u32Tmp = 0xFFFFFFFFul;
     uint32_t *u32pSrc = pBuf;
     uint32_t *u32pDest = (uint32_t *)u32Addr;
@@ -703,33 +716,55 @@ en_result_t EFM_SequenceProgram(uint32_t u32Addr, uint32_t u32Len, void *pBuf)
     {
         *u32pDest++ = *u32pSrc++;
         /* wait operate end. */
+        u32Timeout = 0ul;
         while(1ul != M4_EFM->FSR_f.OPTEND)
         {
-            u16Timeout++;
-            if(u16Timeout > 0x1000u)
+            u32Timeout++;
+            if(u32Timeout > EFM_PGM_TIMEOUT)
             {
                 enRet = ErrorTimeout;
+                break;
             }
         }
         /* clear end flag. */
         EFM_ClearFlag(EFM_FLAG_EOP);
+        if(Ok != enRet)
+        {
+            /* stop programming after a timeout */
+            break;
+        }
     }
-    if(u32RemainBytes)
+    if((Ok == enRet) && (0ul != u32RemainBytes))
     {
         EFM_Memcpy(&u32Tmp, u32pSrc, u32RemainBytes);
         *u32pDest++ = u32Tmp;
+        /* wait for the tail word too before leaving sequence program mode,
+           otherwise the last word can be cut off (the XHSC v3 driver waits
+           here as well). */
+        u32Timeout = 0ul;
+        while(1ul != M4_EFM->FSR_f.OPTEND)
+        {
+            u32Timeout++;
+            if(u32Timeout > EFM_PGM_TIMEOUT)
+            {
+                enRet = ErrorTimeout;
+                break;
+            }
+        }
+        EFM_ClearFlag(EFM_FLAG_EOP);
     }
 
     /* Set read only mode. */
     M4_EFM->FWMC_f.PEMOD = EFM_MODE_READONLY;
 
-    u16Timeout = 0u;
+    u32Timeout = 0ul;
     while(1ul != M4_EFM->FSR_f.RDY)
     {
-        u16Timeout++;
-        if(u16Timeout > 0x1000u)
+        u32Timeout++;
+        if(u32Timeout > EFM_PGM_TIMEOUT)
         {
             enRet = ErrorTimeout;
+            break;
         }
     }
 
@@ -756,7 +791,7 @@ en_result_t EFM_SequenceProgram(uint32_t u32Addr, uint32_t u32Len, void *pBuf)
 en_result_t EFM_SectorErase(uint32_t u32Addr)
 {
     uint8_t u8tmp;
-    uint16_t u16Timeout = 0u;
+    uint32_t u32Timeout = 0ul;
     en_result_t enRet = Ok;
 
     DDL_ASSERT(IS_VALID_FLASH_ADDR(u32Addr));
@@ -779,10 +814,11 @@ en_result_t EFM_SectorErase(uint32_t u32Addr)
 
     while(1ul != M4_EFM->FSR_f.RDY)
     {
-        u16Timeout++;
-        if(u16Timeout > 0x1000u)
+        u32Timeout++;
+        if(u32Timeout > EFM_ERASE_TIMEOUT)
         {
             enRet = ErrorTimeout;
+            break;
         }
     }
 
@@ -811,7 +847,7 @@ en_result_t EFM_SectorErase(uint32_t u32Addr)
 en_result_t EFM_MassErase(uint32_t u32Addr)
 {
     uint8_t u8tmp;
-    uint16_t u16Timeout = 0u;
+    uint32_t u32Timeout = 0ul;
     en_result_t enRet = Ok;
 
     DDL_ASSERT(IS_VALID_FLASH_ADDR(u32Addr));
@@ -834,10 +870,11 @@ en_result_t EFM_MassErase(uint32_t u32Addr)
 
     while(1ul != M4_EFM->FSR_f.RDY)
     {
-        u16Timeout++;
-        if(u16Timeout > 0x1000u)
+        u32Timeout++;
+        if(u32Timeout > EFM_MASS_ERASE_TIMEOUT)
         {
             enRet = ErrorTimeout;
+            break;
         }
     }
 
@@ -884,7 +921,7 @@ en_flag_status_t EFM_GetSwitchStatus(void)
 en_result_t EFM_OtpLock(uint32_t u32Addr)
 {
     DDL_ASSERT(IS_VALID_OTP_LOCK_ADDR(u32Addr));
-    uint16_t u16Timeout = 0u;
+    uint32_t u32Timeout = 0ul;
     en_result_t enRet = Ok;
 
     /* Enable program. */
@@ -897,10 +934,11 @@ en_result_t EFM_OtpLock(uint32_t u32Addr)
 
     while(1ul != M4_EFM->FSR_f.RDY)
     {
-        u16Timeout++;
-        if(u16Timeout > 0x1000u)
+        u32Timeout++;
+        if(u32Timeout > EFM_PGM_TIMEOUT)
         {
             enRet = ErrorTimeout;
+            break;
         }
     }
 

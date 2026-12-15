@@ -187,7 +187,7 @@ en_flag_status_t SRAM_GetStatus(en_sram_err_status_t enSramErrStatus)
 en_result_t SRAM_ClrStatus(en_sram_err_status_t enSramErrStatus)
 {
     DDL_ASSERT(IS_VALID_ERR(enSramErrStatus));
-    M4_SRAMC->CKSR |= enSramErrStatus;
+    M4_SRAMC->CKSR = (uint32_t)enSramErrStatus;   /* write-1-to-clear: plain write, |= would clear every pending flag */
     return Ok;
 }
 
@@ -227,8 +227,12 @@ en_result_t SRAM_Init(const stc_sram_config_t *pstcSramConfig)
         {
             if (true == (u8TmpIdx & 0x01u))
             {
-                M4_SRAMC->WTCR |= (pstcSramConfig->enSramRC                 |   \
-                                 (pstcSramConfig->enSramWC << 4ul)) << (i * 8ul);
+                /* replace this SRAM's wait fields (RWT bits 2:0, WWT bits
+                   6:4); OR-ing into the old value gave wrong cycles once a
+                   field was already non-zero (e.g. set by the startup code). */
+                M4_SRAMC->WTCR = (M4_SRAMC->WTCR & ~(0x77ul << (i * 8ul))) |
+                                 (((uint32_t)pstcSramConfig->enSramRC       |   \
+                                 ((uint32_t)pstcSramConfig->enSramWC << 4ul)) << (i * 8ul));
             }
             u8TmpIdx >>= 1u;
         }
@@ -238,8 +242,8 @@ en_result_t SRAM_Init(const stc_sram_config_t *pstcSramConfig)
             M4_SRAMC->CKCR_f.ECCMOD = pstcSramConfig->enSramEccMode;
             M4_SRAMC->CKCR_f.ECCOAD = pstcSramConfig->enSramEccOp;
         }
-        /* SRAM1/2/HS/Ret parity config */
-        else
+        /* SRAM1/2/HS/Ret parity config, independent of the SRAM3 ECC config */
+        if (0u != (pstcSramConfig->u8SramIdx & (uint8_t)~(uint8_t)Sram3Idx))
         {
             M4_SRAMC->CKCR_f.PYOAD = pstcSramConfig->enSramPyOp;
         }

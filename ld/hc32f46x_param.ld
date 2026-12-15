@@ -179,7 +179,9 @@ SECTIONS
         . = ALIGN(4);
     } >FLASH
 
-    __etext = ALIGN(4);
+    /* .data and .ret_ram_data are loaded from FLASH (AT> FLASH below), so the
+     * linker counts their load image against the FLASH region and reports an
+     * overflow instead of silently placing it past the end of flash. */
 
     .otp_sec :
     {
@@ -191,7 +193,7 @@ SECTIONS
         KEEP(*(.otp_lock_sec))
     } >OTP
 
-    .data : AT (__etext)
+    .data :
     {
         . = ALIGN(4);
         __data_start__ = .;
@@ -203,10 +205,10 @@ SECTIONS
         *(.ramfunc*)
         . = ALIGN(4);
         __data_end__ = .;
-    } >RAM
+    } >RAM AT> FLASH
+    __etext = LOADADDR(.data);
 
-    __etext_ret_ram = __etext + ALIGN (SIZEOF(.data), 4);
-    .ret_ram_data : AT (__etext_ret_ram)
+    .ret_ram_data :
     {
         . = ALIGN(4);
         __data_start_ret_ram__ = .;
@@ -214,7 +216,8 @@ SECTIONS
         *(.ret_ram_data*)
         . = ALIGN(4);
         __data_end_ret_ram__ = .;
-    } >RET_RAM
+    } >RET_RAM AT> FLASH
+    __etext_ret_ram = LOADADDR(.ret_ram_data);
 
     .bss :
     {

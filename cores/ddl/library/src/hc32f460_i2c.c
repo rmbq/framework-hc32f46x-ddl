@@ -993,6 +993,10 @@ en_result_t I2C_TransAddr(M4_I2C_TypeDef* pstcI2Cx, uint8_t u8Addr, en_trans_dir
             /* If receive NACK */
             if(I2C_GetStatus(pstcI2Cx, I2C_SR_ACKRF) == Set)
             {
+                /* Clear the NACK flag too, otherwise it is still set when the
+                   next transfer starts and I2C_TransData() stops after its
+                   first byte. */
+                I2C_ClearStatus(pstcI2Cx, I2C_CLR_NACKFCLR);
                 enRet = Error;
             }
         }
@@ -1042,6 +1046,7 @@ en_result_t I2C_Trans10BitAddr(M4_I2C_TypeDef* pstcI2Cx, uint16_t u16Addr, en_tr
                 {
                     if(I2C_GetStatus(pstcI2Cx, I2C_SR_ACKRF) != Reset)
                     {
+                        I2C_ClearStatus(pstcI2Cx, I2C_CLR_NACKFCLR);
                         enRet = Error;
                     }
                 }
@@ -1072,6 +1077,7 @@ en_result_t I2C_Trans10BitAddr(M4_I2C_TypeDef* pstcI2Cx, uint16_t u16Addr, en_tr
                 /* If receive NACK */
                 if(I2C_GetStatus(pstcI2Cx, I2C_SR_ACKRF) != Reset)
                 {
+                    I2C_ClearStatus(pstcI2Cx, I2C_CLR_NACKFCLR);
                     enRet = Error;
                 }
             }
@@ -1120,6 +1126,13 @@ en_result_t I2C_TransData(M4_I2C_TypeDef* pstcI2Cx, uint8_t const au8TxData[], u
                 if(I2C_GetStatus(pstcI2Cx, I2C_SR_NACKF) == Set)
                 {
                     I2C_ClearStatus(pstcI2Cx, I2C_CLR_NACKFCLR);
+                    /* A NACK on the last byte ends the transfer normally.
+                       A NACK before it means the data was not all sent:
+                       report it instead of returning Ok. */
+                    if((u32Cnt + 1ul) < u32Size)
+                    {
+                        enRet = Error;
+                    }
                     /* Exit data transfer */
                     break;
                 }

@@ -45,10 +45,14 @@
 #define CLK_MPLL_TIMEOUT                    ((uint16_t)0x1000u)
 #define CLK_UPLL_TIMEOUT                    ((uint16_t)0x1000u)
 
-/* TBDs 30us based 200M frequency. */
-#define CLK_FCG_STABLE                      ((uint16_t)0x200u)
-#define CLK_SYSCLK_STABLE                   ((uint16_t)0x200u)
-#define CLK_USBCLK_STABLE                   ((uint16_t)0x200u)
+/* TBDs 30us based 200M frequency.
+   A volatile-counter loop takes about 4..6 core cycles per iteration, so the
+   HDSC value 0x200 only waited ~10..15us at 200 MHz. 0x1000 gives >= 30us at
+   200 MHz with margin (the XHSC v3 driver waits 30us with a delay function);
+   at the 8 MHz reset clock it only waits longer. */
+#define CLK_FCG_STABLE                      ((uint16_t)0x1000u)
+#define CLK_SYSCLK_STABLE                   ((uint16_t)0x1000u)
+#define CLK_USBCLK_STABLE                   ((uint16_t)0x1000u)
 
 #define CLK_PLL_DIV_MIN                     (2u)
 #define CLK_PLL_DIV_MAX                     (16u)

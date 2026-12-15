@@ -1,7 +1,7 @@
-diff --git "..\\cores\\ddl\\library\\src\\hc32f460_timer0.c" "..\\cores\\ddl\\library\\src\\hc32f460_timer0.c"
+diff --git stock/cores/ddl/library/src/hc32f460_timer0.c framework/cores/ddl/library/src/hc32f460_timer0.c
 index 497f5d9..da3343f 100644
---- "..\\cores\\ddl\\library\\src\\hc32f460_timer0.c"
-+++ "..\\cores\\ddl\\library\\src\\hc32f460_timer0.c"
+--- stock/cores/ddl/library/src/hc32f460_timer0.c
++++ framework/cores/ddl/library/src/hc32f460_timer0.c
 @@ -648,6 +648,7 @@ en_result_t TIMER0_BaseInit(M4_TMR0_TypeDef* pstcTim0Reg,en_tim0_channel_t enCh,
                         const stc_tim0_base_init_t* pstcBaseInit)
  {

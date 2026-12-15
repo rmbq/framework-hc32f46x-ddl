@@ -58,6 +58,10 @@
 /*! Parameter validity check for null pointer. */
 #define IS_NULL_POINT(x) (NULL != (x))
 
+/* All valid flag clear bits of NMICFR (NMI, SWDT, PVD1, PVD2, XTAL stop, SRAM parity,
+   SRAM ECC, bus error, WDT) */
+#define NMI_CFR_ALL      (0x00000F2Fu)
+
 /*! Parameter validity check for external interrupt trigger method. */
 #define IS_VALID_LEVEL(x)                                                       \
 (   ((x) == ExIntLowLevel)                      ||                              \
@@ -154,7 +158,9 @@ en_int_status_t EXINT_IrqFlgGet(en_exti_ch_t enExint)
  ******************************************************************************/
 en_result_t EXINT_IrqFlgClr(en_exti_ch_t enExint)
 {
-    M4_INTC->EICFR |= (uint32_t)(1ul << enExint);
+    /* EICFR is a write-1-to-clear register: plain write, a read-modify-write would
+       also clear other pending flags. */
+    M4_INTC->EICFR = (uint32_t)(1ul << enExint);
     return Ok;
 }
 
@@ -209,8 +215,8 @@ en_result_t NMI_DeInit(void)
     /* clear NMI enable register */
     M4_INTC->NMIENR = 0u;
 
-    /* clear all NMI flags */
-    M4_INTC->NMIFR = 0u;
+    /* clear all NMI flags: NMIFR is read-only, flags are cleared through NMICFR (write-1-to-clear) */
+    M4_INTC->NMICFR = NMI_CFR_ALL;
 
     return Ok;
 }
@@ -278,7 +284,9 @@ en_int_status_t NMI_IrqFlgGet(en_nmi_src_t enNmiSrc)
  ******************************************************************************/
 en_result_t NMI_IrqFlgClr(uint16_t u16NmiSrc)
 {
-    M4_INTC->NMICFR |= u16NmiSrc;
+    /* NMICFR is a write-1-to-clear register: plain write, a read-modify-write would
+       also clear other pending flags. */
+    M4_INTC->NMICFR = (uint32_t)u16NmiSrc;
     return Ok;
 }
 
@@ -289,9 +297,16 @@ en_result_t NMI_IrqFlgClr(uint16_t u16NmiSrc)
  ******************************************************************************/
 void NMI_IrqHandler(void)
 {
-    DDL_ASSERT(IS_NULL_POINT(pfnNmiCallback));
-
-    pfnNmiCallback();
+    if (NULL != pfnNmiCallback)
+    {
+        pfnNmiCallback();
+    }
+    else
+    {
+        /* No callback registered: clear the pending NMI flags (write-1-to-clear), otherwise
+           the NMI would fire again immediately and lock up the CPU. */
+        M4_INTC->NMICFR = NMI_CFR_ALL;
+    }
 }
 
 /**

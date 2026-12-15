@@ -1,7 +1,7 @@
-diff --git "..\\cores\\ddl\\library\\src\\hc32f460_pwc.c" "..\\cores\\ddl\\library\\src\\hc32f460_pwc.c"
-index 8dae564..1c9dba4 100644
---- "..\\cores\\ddl\\library\\src\\hc32f460_pwc.c"
-+++ "..\\cores\\ddl\\library\\src\\hc32f460_pwc.c"
+diff --git stock/cores/ddl/library/src/hc32f460_pwc.c framework/cores/ddl/library/src/hc32f460_pwc.c
+index 3ace5a4..79259ec 100644
+--- stock/cores/ddl/library/src/hc32f460_pwc.c
++++ framework/cores/ddl/library/src/hc32f460_pwc.c
 @@ -129,8 +129,8 @@
  
  /*! Parameter validity check for flash mode while stop mode mode. */

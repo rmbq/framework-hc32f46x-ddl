@@ -1,0 +1,20 @@
+diff --git stock/cores/ddl/library/src/hc32f460_utility.c framework/cores/ddl/library/src/hc32f460_utility.c
+index 13c7d5c..b256abe 100644
+--- stock/cores/ddl/library/src/hc32f460_utility.c
++++ framework/cores/ddl/library/src/hc32f460_utility.c
+@@ -370,10 +370,12 @@ void Ddl_Delay1us(uint32_t u32Cnt)
+     }
+     else
+     {
+-         while(u32Cnt-- > 0ul)
+-         {
++        /* Use a volatile counter, otherwise the compiler removes this empty busy loop. */
++        i = u32Cnt;
++        while (i-- > 0ul)
++        {
+             ;
+-         }
++        }
+     }
+ }
+ 

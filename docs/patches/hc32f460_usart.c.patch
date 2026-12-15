@@ -1,7 +1,7 @@
-diff --git "..\\cores\\ddl\\library\\src\\hc32f460_usart.c" "..\\cores\\ddl\\library\\src\\hc32f460_usart.c"
-index 8ad5614..5fb0a31 100644
---- "..\\cores\\ddl\\library\\src\\hc32f460_usart.c"
-+++ "..\\cores\\ddl\\library\\src\\hc32f460_usart.c"
+diff --git stock/cores/ddl/library/src/hc32f460_usart.c framework/cores/ddl/library/src/hc32f460_usart.c
+index 8ad5614..a19ad71 100644
+--- stock/cores/ddl/library/src/hc32f460_usart.c
++++ framework/cores/ddl/library/src/hc32f460_usart.c
 @@ -146,11 +146,11 @@
   * Local function prototypes ('static')
   ******************************************************************************/
@@ -17,7 +17,21 @@ index 8ad5614..5fb0a31 100644
                                  uint32_t u32Baudrate);
  
  /*******************************************************************************
-@@ -1402,7 +1402,7 @@ en_result_t USART_SetBaudrate(M4_USART_TypeDef *USARTx,
+@@ -1321,7 +1321,12 @@ en_result_t USART_SendData(M4_USART_TypeDef *USARTx, uint16_t u16Data)
+     /* Check USARTx pointer */
+     DDL_ASSERT(IS_VALID_USART(USARTx));
+ 
+-    USARTx->DR_f.TDR = (uint32_t)u16Data;
++    /* Write the TDR halfword only. A write through the DR_f bitfield is a
++       32-bit read-modify-write of DR, and reading DR also reads RDR, which
++       clears RXNE and loses a received byte that the RX interrupt has not
++       fetched yet. TDR is bits 8:0 of DR (the low halfword, offset 0x04). */
++    __IO uint16_t *pu16Tdr = (__IO uint16_t *)((uint32_t)USARTx + 0x04ul);
++    *pu16Tdr = (uint16_t)(u16Data & 0x01FFu);
+ 
+     return Ok;
+ }
+@@ -1402,56 +1407,67 @@ en_result_t USART_SetBaudrate(M4_USART_TypeDef *USARTx,
   ** \retval ErrorInvalidParameter       USARTx is invalid
   **
   ******************************************************************************/
@@ -26,7 +40,90 @@ index 8ad5614..5fb0a31 100644
                                  uint32_t u32Baudrate)
  {
      uint32_t B = 0ul;
-@@ -1475,7 +1475,7 @@ static en_result_t SetUartBaudrate(M4_USART_TypeDef *USARTx,
+     uint32_t C = 0ul;
+     uint32_t OVER8 = 0ul;
+-    float32_t DIV = 0.0f;
++    uint64_t u64Den = 0u;
+     uint64_t u64Tmp = 0u;
+     uint32_t DIV_Integer = 0ul;
+     uint32_t DIV_Fraction = 0xFFFFFFFFul;
+     en_result_t enRet = ErrorInvalidParameter;
+ 
++    /* Integer math with rounding, as in the XHSC v3 driver. The HDSC 2.2.0
++       code used float32 (inexact for large C) and truncated the fraction,
++       which gives up to ~0.8% baud error instead of ~0.4%. */
++
+     /* Check USARTx pointer */
+     if (IS_VALID_USART(USARTx))
+     {
+         C = UsartGetClk(USARTx);
++        B = u32Baudrate;
+ 
+-        if (C > 0ul)
++        if ((C > 0ul) && (B > 0ul))
+         {
+-            B = u32Baudrate;
+             OVER8 = USARTx->CR1_f.OVER8;
+             /* FBME = 0 Calculation formula */
+             /* B = C / (8 * (2 - OVER8) * (DIV_Integer + 1)) */
+             /* DIV_Integer = (C / (B * 8 * (2 - OVER8))) - 1 */
+-            DIV = ((float)C / ((float)B * 8.0f * (2.0f - (float)OVER8))) - 1.0f;
+-            DIV_Integer = (uint32_t)(DIV);
++            u64Den = (uint64_t)B * 8u * (2u - (uint64_t)OVER8);
+ 
+-            if (!((DIV < 0.0f) || (DIV_Integer > 0xFFul)))
++            if (u64Den <= (uint64_t)C)
+             {
+-                enRet = Ok;
+-                if ((DIV - (float32_t)DIV_Integer) > 0.00001f)
++                DIV_Integer = (uint32_t)((uint64_t)C / u64Den) - 1ul;
++
++                if (DIV_Integer <= 0xFFul)
+                 {
+-                    /* FBME = 1 Calculation formula */
+-                    /* B = C * (128 + DIV_Fraction) / (8 * (2 - OVER8) * (DIV_Integer + 1) * 256) */
+-                    /* DIV_Fraction = ((8 * (2 - OVER8) * (DIV_Integer + 1) * 256 * B) / C) - 128 */
+-                    /* E = (C * (128 + DIV_Fraction) / (8 * (2 - OVER8) * (DIV_Integer + 1) * 256 * B)) - 1 */
+-                    /* DIV_Fraction = (((2 - OVER8) * (DIV_Integer + 1) * 2048 * B) / C) - 128 */
+-                    u64Tmp = (uint64_t)(((uint64_t)2ul - (uint64_t)OVER8) * ((uint64_t)DIV_Integer + 1ul) * (uint64_t)B);
+-                    DIV_Fraction = (uint32_t)(2048ul * u64Tmp / C - 128ul);
+-                    if (DIV_Fraction > 0x7Ful)
++                    enRet = Ok;
++                    if (0u != ((uint64_t)C % u64Den))
+                     {
+-                        enRet = ErrorInvalidParameter;
++                        /* FBME = 1 Calculation formula */
++                        /* B = C * (128 + DIV_Fraction) / (8 * (2 - OVER8) * (DIV_Integer + 1) * 256) */
++                        /* DIV_Fraction = (256 * 8 * (2 - OVER8) * (DIV_Integer + 1) * B / C) - 128, rounded */
++                        u64Tmp = ((u64Den * ((uint64_t)DIV_Integer + 1u)) << 8u) + ((uint64_t)C >> 1u);
++                        DIV_Fraction = (uint32_t)(u64Tmp / (uint64_t)C) - 128ul;
++                        if (DIV_Fraction == 0x80ul)
++                        {
++                            /* rounding reached the next step: closest valid value */
++                            DIV_Fraction = 0x7Ful;
++                        }
++                        if (DIV_Fraction > 0x7Ful)
++                        {
++                            enRet = ErrorInvalidParameter;
++                        }
+                     }
+-                }
+ 
+-                if (Ok == enRet)
+-                {
+-                    USARTx->CR1_f.FBME = (DIV_Fraction > 0x7Ful) ? 0ul : 1ul;
+-                    USARTx->BRR_f.DIV_FRACTION = DIV_Fraction;
+-                    USARTx->BRR_f.DIV_INTEGER = DIV_Integer;
++                    if (Ok == enRet)
++                    {
++                        USARTx->CR1_f.FBME = (DIV_Fraction > 0x7Ful) ? 0ul : 1ul;
++                        USARTx->BRR_f.DIV_FRACTION = DIV_Fraction;
++                        USARTx->BRR_f.DIV_INTEGER = DIV_Integer;
++                    }
+                 }
+             }
+         }
+@@ -1475,7 +1491,7 @@ static en_result_t SetUartBaudrate(M4_USART_TypeDef *USARTx,
   ** \retval ErrorInvalidParameter       USARTx is invalid
   **
   ******************************************************************************/
@@ -35,7 +132,7 @@ index 8ad5614..5fb0a31 100644
                                  uint32_t u32Baudrate)
  {
      uint32_t B = 0ul;
-@@ -1549,7 +1549,7 @@ static en_result_t SetScBaudrate(M4_USART_TypeDef *USARTx,
+@@ -1549,7 +1565,7 @@ static en_result_t SetScBaudrate(M4_USART_TypeDef *USARTx,
   ** \retval ErrorInvalidParameter       USARTx is invalid
   **
   ******************************************************************************/

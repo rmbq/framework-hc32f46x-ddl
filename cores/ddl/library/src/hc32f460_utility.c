@@ -370,10 +370,12 @@ void Ddl_Delay1us(uint32_t u32Cnt)
     }
     else
     {
-         while(u32Cnt-- > 0ul)
-         {
+        /* Use a volatile counter, otherwise the compiler removes this empty busy loop. */
+        i = u32Cnt;
+        while (i-- > 0ul)
+        {
             ;
-         }
+        }
     }
 }
 

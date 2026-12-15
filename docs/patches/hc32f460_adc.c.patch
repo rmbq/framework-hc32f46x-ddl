@@ -1,0 +1,38 @@
+diff --git stock/cores/ddl/library/src/hc32f460_adc.c framework/cores/ddl/library/src/hc32f460_adc.c
+index dea66ec..3add3fb 100644
+--- stock/cores/ddl/library/src/hc32f460_adc.c
++++ framework/cores/ddl/library/src/hc32f460_adc.c
+@@ -1343,6 +1343,11 @@ en_result_t ADC_PollingSa(M4_ADC_TypeDef *ADCx,
+             }
+         }
+ 
++        /* Clear a stale sequence A end-of-conversion flag first, otherwise the loop below would
++           return old data immediately. ISR flags are cleared by writing 0 (writing 1 has no effect),
++           so one plain write clears only EOCAF without a read-modify-write. */
++        ADCx->ISR = (uint8_t)(~0x01u);
++
+         /* Start ADC conversion. */
+         ADCx->STR = (uint8_t)0x01;
+ 
+@@ -1364,13 +1369,19 @@ en_result_t ADC_PollingSa(M4_ADC_TypeDef *ADCx,
+                     ADC_GetChData(ADCx, u32Channel, pu16AdcData, u8Length);
+                 }
+ 
+-                /* Clear sequence A flag. */
+-                ADCx->ISR_f.EOCAF = 0u;
++                /* Clear sequence A flag (write 0 to EOCAF only, 1 leaves EOCBF untouched). */
++                ADCx->ISR = (uint8_t)(~0x01u);
+                 enRet = Ok;
+                 break;
+             }
+             u32TimeCount++;
+         }
++
++        if (ErrorTimeout == enRet)
++        {
++            /* Stop the unfinished conversion so the next call does not pick up stale data. */
++            (void)ADC_StopConvert(ADCx);
++        }
+     }
+ 
+     return enRet;

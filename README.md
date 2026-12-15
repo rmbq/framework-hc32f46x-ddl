@@ -80,6 +80,7 @@ the DDL framework adds some C apis to the standard DDL, the documentation for th
 
 mapping of HUADA DDL files to the files in this repository can be found in [docs/FILES_MAPPING.md](./docs/FILES_MAPPING.md).
 more details on the patches applied to the DDL can be found in [docs/patches/README.md](./docs/patches/README.md).
+bug fixes on top of the HDSC DDL 2.2.0 drivers, the startup code and the linker script are listed in [docs/STABILITY_FIXES.md](./docs/STABILITY_FIXES.md).
 
 
 ## License

@@ -1,0 +1,32 @@
+diff --git stock/cores/ddl/library/src/hc32f460_timera.c framework/cores/ddl/library/src/hc32f460_timera.c
+index d458886..9578a0b 100644
+--- stock/cores/ddl/library/src/hc32f460_timera.c
++++ framework/cores/ddl/library/src/hc32f460_timera.c
+@@ -286,8 +286,8 @@ en_result_t TIMERA_DeInit(M4_TMRA_TypeDef *TIMERAx)
+             *(__IO uint16_t *)TIMERA_CALC_REG_ADDR(TIMERAx->PCONR1, u32Cnt) = TIMERA_REG_PCONR_RESET_VALUE;
+         }
+ 
+-        M4_AOS->TMRA_HTSSR0 = TIMERA_REG_HTSSR0_RESET_VALUE;
+-        M4_AOS->TMRA_HTSSR1 = TIMERA_REG_HTSSR1_RESET_VALUE;
++        /* The trigger select registers M4_AOS->TMRA_HTSSR0/1 are shared by all TimerA units, so they
++           are not reset here (resetting them would break the other units). */
+         enRet = Ok;
+     }
+ 
+@@ -617,9 +617,13 @@ en_result_t TIMERA_CompareInit(M4_TMRA_TypeDef *TIMERAx, en_timera_channel_t enC
+             pstcTimeraCache->BSE0 = pstcCompareInit->enTriangularCrestTransEn;
+             pstcTimeraCache->BSE1 = pstcCompareInit->enTriangularTroughTransEn;
+             pstcTimeraCache->BEN = pstcCompareInit->enCacheEn;
+-            /* Configure compare cache value register */
+-            pstcTimeraCompare = (stc_tmra_cmpar_field_t *)TIMERA_CALC_REG_ADDR(TIMERAx->CMPAR1, enChannel + 1);
+-            pstcTimeraCompare->CMP = pstcCompareInit->u16CompareCacheVal;
++            /* Configure compare cache value register. Only when the cache is enabled: otherwise the
++               write would overwrite the compare value of the neighbouring channel. */
++            if (Enable == pstcCompareInit->enCacheEn)
++            {
++                pstcTimeraCompare = (stc_tmra_cmpar_field_t *)TIMERA_CALC_REG_ADDR(TIMERAx->CMPAR1, enChannel + 1);
++                pstcTimeraCompare->CMP = pstcCompareInit->u16CompareCacheVal;
++            }
+         }
+ 
+         /* Configure compare value register */

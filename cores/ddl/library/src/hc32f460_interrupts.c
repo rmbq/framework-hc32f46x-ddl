@@ -402,6 +402,10 @@ __WEAK void IRQ000_Handler(void)
     if (NULL != IrqHandler[Int000_IRQn])
     {
         IrqHandler[Int000_IRQn]();
+        /* Arm erratum 838869: make sure the flag-clearing store done by the callback has
+           completed before the ISR returns, or the same interrupt can re-enter. Same for all
+           IRQ000..IRQ127 wrappers below. */
+        __DSB();
     }
 }
 
@@ -415,6 +419,7 @@ __WEAK void IRQ001_Handler(void)
     if (NULL != IrqHandler[Int001_IRQn])
     {
         IrqHandler[Int001_IRQn]();
+        __DSB();
     }
 }
 
@@ -428,6 +433,7 @@ __WEAK void IRQ002_Handler(void)
     if (NULL != IrqHandler[Int002_IRQn])
     {
         IrqHandler[Int002_IRQn]();
+        __DSB();
     }
 }
 
@@ -441,6 +447,7 @@ __WEAK void IRQ003_Handler(void)
     if (NULL != IrqHandler[Int003_IRQn])
     {
         IrqHandler[Int003_IRQn]();
+        __DSB();
     }
 }
 
@@ -454,6 +461,7 @@ __WEAK void IRQ004_Handler(void)
     if (NULL != IrqHandler[Int004_IRQn])
     {
         IrqHandler[Int004_IRQn]();
+        __DSB();
     }
 }
 
@@ -467,6 +475,7 @@ __WEAK void IRQ005_Handler(void)
     if (NULL != IrqHandler[Int005_IRQn])
     {
         IrqHandler[Int005_IRQn]();
+        __DSB();
     }
 }
 
@@ -480,6 +489,7 @@ __WEAK void IRQ006_Handler(void)
     if (NULL != IrqHandler[Int006_IRQn])
     {
         IrqHandler[Int006_IRQn]();
+        __DSB();
     }
 }
 
@@ -493,6 +503,7 @@ __WEAK void IRQ007_Handler(void)
     if (NULL != IrqHandler[Int007_IRQn])
     {
         IrqHandler[Int007_IRQn]();
+        __DSB();
     }
 }
 
@@ -506,6 +517,7 @@ __WEAK void IRQ008_Handler(void)
     if (NULL != IrqHandler[Int008_IRQn])
     {
         IrqHandler[Int008_IRQn]();
+        __DSB();
     }
 }
 
@@ -519,6 +531,7 @@ __WEAK void IRQ009_Handler(void)
     if (NULL != IrqHandler[Int009_IRQn])
     {
         IrqHandler[Int009_IRQn]();
+        __DSB();
     }
 }
 
@@ -532,6 +545,7 @@ __WEAK void IRQ010_Handler(void)
     if (NULL != IrqHandler[Int010_IRQn])
     {
         IrqHandler[Int010_IRQn]();
+        __DSB();
     }
 }
 
@@ -545,6 +559,7 @@ __WEAK void IRQ011_Handler(void)
     if (NULL != IrqHandler[Int011_IRQn])
     {
         IrqHandler[Int011_IRQn]();
+        __DSB();
     }
 }
 
@@ -558,6 +573,7 @@ __WEAK void IRQ012_Handler(void)
     if (NULL != IrqHandler[Int012_IRQn])
     {
         IrqHandler[Int012_IRQn]();
+        __DSB();
     }
 }
 
@@ -571,6 +587,7 @@ __WEAK void IRQ013_Handler(void)
     if (NULL != IrqHandler[Int013_IRQn])
     {
         IrqHandler[Int013_IRQn]();
+        __DSB();
     }
 }
 
@@ -584,6 +601,7 @@ __WEAK void IRQ014_Handler(void)
     if (NULL != IrqHandler[Int014_IRQn])
     {
         IrqHandler[Int014_IRQn]();
+        __DSB();
     }
 }
 
@@ -597,6 +615,7 @@ __WEAK void IRQ015_Handler(void)
     if (NULL != IrqHandler[Int015_IRQn])
     {
         IrqHandler[Int015_IRQn]();
+        __DSB();
     }
 }
 
@@ -610,6 +629,7 @@ __WEAK void IRQ016_Handler(void)
     if (NULL != IrqHandler[Int016_IRQn])
     {
         IrqHandler[Int016_IRQn]();
+        __DSB();
     }
 }
 
@@ -623,6 +643,7 @@ __WEAK void IRQ017_Handler(void)
     if (NULL != IrqHandler[Int017_IRQn])
     {
         IrqHandler[Int017_IRQn]();
+        __DSB();
     }
 }
 
@@ -636,6 +657,7 @@ __WEAK void IRQ018_Handler(void)
     if (NULL != IrqHandler[Int018_IRQn])
     {
         IrqHandler[Int018_IRQn]();
+        __DSB();
     }
 }
 
@@ -649,6 +671,7 @@ __WEAK void IRQ019_Handler(void)
     if (NULL != IrqHandler[Int019_IRQn])
     {
         IrqHandler[Int019_IRQn]();
+        __DSB();
     }
 }
 
@@ -662,6 +685,7 @@ __WEAK void IRQ020_Handler(void)
     if (NULL != IrqHandler[Int020_IRQn])
     {
         IrqHandler[Int020_IRQn]();
+        __DSB();
     }
 }
 
@@ -675,6 +699,7 @@ __WEAK void IRQ021_Handler(void)
     if (NULL != IrqHandler[Int021_IRQn])
     {
         IrqHandler[Int021_IRQn]();
+        __DSB();
     }
 }
 
@@ -688,6 +713,7 @@ __WEAK void IRQ022_Handler(void)
     if (NULL != IrqHandler[Int022_IRQn])
     {
         IrqHandler[Int022_IRQn]();
+        __DSB();
     }
 }
 
@@ -701,6 +727,7 @@ __WEAK void IRQ023_Handler(void)
     if (NULL != IrqHandler[Int023_IRQn])
     {
         IrqHandler[Int023_IRQn]();
+        __DSB();
     }
 }
 
@@ -714,6 +741,7 @@ __WEAK void IRQ024_Handler(void)
     if (NULL != IrqHandler[Int024_IRQn])
     {
         IrqHandler[Int024_IRQn]();
+        __DSB();
     }
 }
 
@@ -727,6 +755,7 @@ __WEAK void IRQ025_Handler(void)
     if (NULL != IrqHandler[Int025_IRQn])
     {
         IrqHandler[Int025_IRQn]();
+        __DSB();
     }
 }
 
@@ -740,6 +769,7 @@ __WEAK void IRQ026_Handler(void)
     if (NULL != IrqHandler[Int026_IRQn])
     {
         IrqHandler[Int026_IRQn]();
+        __DSB();
     }
 }
 
@@ -753,6 +783,7 @@ __WEAK void IRQ027_Handler(void)
     if (NULL != IrqHandler[Int027_IRQn])
     {
         IrqHandler[Int027_IRQn]();
+        __DSB();
     }
 }
 
@@ -766,6 +797,7 @@ __WEAK void IRQ028_Handler(void)
     if (NULL != IrqHandler[Int028_IRQn])
     {
         IrqHandler[Int028_IRQn]();
+        __DSB();
     }
 }
 
@@ -779,6 +811,7 @@ __WEAK void IRQ029_Handler(void)
     if (NULL != IrqHandler[Int029_IRQn])
     {
         IrqHandler[Int029_IRQn]();
+        __DSB();
     }
 }
 
@@ -792,6 +825,7 @@ __WEAK void IRQ030_Handler(void)
     if (NULL != IrqHandler[Int030_IRQn])
     {
         IrqHandler[Int030_IRQn]();
+        __DSB();
     }
 }
 
@@ -805,6 +839,7 @@ __WEAK void IRQ031_Handler(void)
     if (NULL != IrqHandler[Int031_IRQn])
     {
         IrqHandler[Int031_IRQn]();
+        __DSB();
     }
 }
 
@@ -818,6 +853,7 @@ __WEAK void IRQ032_Handler(void)
     if (NULL != IrqHandler[Int032_IRQn])
     {
         IrqHandler[Int032_IRQn]();
+        __DSB();
     }
 }
 
@@ -831,6 +867,7 @@ __WEAK void IRQ033_Handler(void)
     if (NULL != IrqHandler[Int033_IRQn])
     {
         IrqHandler[Int033_IRQn]();
+        __DSB();
     }
 }
 
@@ -844,6 +881,7 @@ __WEAK void IRQ034_Handler(void)
     if (NULL != IrqHandler[Int034_IRQn])
     {
         IrqHandler[Int034_IRQn]();
+        __DSB();
     }
 }
 
@@ -857,6 +895,7 @@ __WEAK void IRQ035_Handler(void)
     if (NULL != IrqHandler[Int035_IRQn])
     {
         IrqHandler[Int035_IRQn]();
+        __DSB();
     }
 }
 
@@ -870,6 +909,7 @@ __WEAK void IRQ036_Handler(void)
     if (NULL != IrqHandler[Int036_IRQn])
     {
         IrqHandler[Int036_IRQn]();
+        __DSB();
     }
 }
 
@@ -883,6 +923,7 @@ __WEAK void IRQ037_Handler(void)
     if (NULL != IrqHandler[Int037_IRQn])
     {
         IrqHandler[Int037_IRQn]();
+        __DSB();
     }
 }
 
@@ -896,6 +937,7 @@ __WEAK void IRQ038_Handler(void)
     if (NULL != IrqHandler[Int038_IRQn])
     {
         IrqHandler[Int038_IRQn]();
+        __DSB();
     }
 }
 
@@ -909,6 +951,7 @@ __WEAK void IRQ039_Handler(void)
     if (NULL != IrqHandler[Int039_IRQn])
     {
         IrqHandler[Int039_IRQn]();
+        __DSB();
     }
 }
 
@@ -922,6 +965,7 @@ __WEAK void IRQ040_Handler(void)
     if (NULL != IrqHandler[Int040_IRQn])
     {
         IrqHandler[Int040_IRQn]();
+        __DSB();
     }
 }
 
@@ -935,6 +979,7 @@ __WEAK void IRQ041_Handler(void)
     if (NULL != IrqHandler[Int041_IRQn])
     {
         IrqHandler[Int041_IRQn]();
+        __DSB();
     }
 }
 
@@ -948,6 +993,7 @@ __WEAK void IRQ042_Handler(void)
     if (NULL != IrqHandler[Int042_IRQn])
     {
         IrqHandler[Int042_IRQn]();
+        __DSB();
     }
 }
 
@@ -961,6 +1007,7 @@ __WEAK void IRQ043_Handler(void)
     if (NULL != IrqHandler[Int043_IRQn])
     {
         IrqHandler[Int043_IRQn]();
+        __DSB();
     }
 }
 
@@ -974,6 +1021,7 @@ __WEAK void IRQ044_Handler(void)
     if (NULL != IrqHandler[Int044_IRQn])
     {
         IrqHandler[Int044_IRQn]();
+        __DSB();
     }
 }
 
@@ -987,6 +1035,7 @@ __WEAK void IRQ045_Handler(void)
     if (NULL != IrqHandler[Int045_IRQn])
     {
         IrqHandler[Int045_IRQn]();
+        __DSB();
     }
 }
 
@@ -1000,6 +1049,7 @@ __WEAK void IRQ046_Handler(void)
     if (NULL != IrqHandler[Int046_IRQn])
     {
         IrqHandler[Int046_IRQn]();
+        __DSB();
     }
 }
 
@@ -1013,6 +1063,7 @@ __WEAK void IRQ047_Handler(void)
     if (NULL != IrqHandler[Int047_IRQn])
     {
         IrqHandler[Int047_IRQn]();
+        __DSB();
     }
 }
 
@@ -1026,6 +1077,7 @@ __WEAK void IRQ048_Handler(void)
     if (NULL != IrqHandler[Int048_IRQn])
     {
         IrqHandler[Int048_IRQn]();
+        __DSB();
     }
 }
 
@@ -1039,6 +1091,7 @@ __WEAK void IRQ049_Handler(void)
     if (NULL != IrqHandler[Int049_IRQn])
     {
         IrqHandler[Int049_IRQn]();
+        __DSB();
     }
 }
 
@@ -1052,6 +1105,7 @@ __WEAK void IRQ050_Handler(void)
     if (NULL != IrqHandler[Int050_IRQn])
     {
         IrqHandler[Int050_IRQn]();
+        __DSB();
     }
 }
 
@@ -1065,6 +1119,7 @@ __WEAK void IRQ051_Handler(void)
     if (NULL != IrqHandler[Int051_IRQn])
     {
         IrqHandler[Int051_IRQn]();
+        __DSB();
     }
 }
 
@@ -1078,6 +1133,7 @@ __WEAK void IRQ052_Handler(void)
     if (NULL != IrqHandler[Int052_IRQn])
     {
         IrqHandler[Int052_IRQn]();
+        __DSB();
     }
 }
 
@@ -1091,6 +1147,7 @@ __WEAK void IRQ053_Handler(void)
     if (NULL != IrqHandler[Int053_IRQn])
     {
         IrqHandler[Int053_IRQn]();
+        __DSB();
     }
 }
 
@@ -1104,6 +1161,7 @@ __WEAK void IRQ054_Handler(void)
     if (NULL != IrqHandler[Int054_IRQn])
     {
         IrqHandler[Int054_IRQn]();
+        __DSB();
     }
 }
 
@@ -1117,6 +1175,7 @@ __WEAK void IRQ055_Handler(void)
     if (NULL != IrqHandler[Int055_IRQn])
     {
         IrqHandler[Int055_IRQn]();
+        __DSB();
     }
 }
 
@@ -1130,6 +1189,7 @@ __WEAK void IRQ056_Handler(void)
     if (NULL != IrqHandler[Int056_IRQn])
     {
         IrqHandler[Int056_IRQn]();
+        __DSB();
     }
 }
 
@@ -1143,6 +1203,7 @@ __WEAK void IRQ057_Handler(void)
     if (NULL != IrqHandler[Int057_IRQn])
     {
         IrqHandler[Int057_IRQn]();
+        __DSB();
     }
 }
 
@@ -1156,6 +1217,7 @@ __WEAK void IRQ058_Handler(void)
     if (NULL != IrqHandler[Int058_IRQn])
     {
         IrqHandler[Int058_IRQn]();
+        __DSB();
     }
 }
 
@@ -1169,6 +1231,7 @@ __WEAK void IRQ059_Handler(void)
     if (NULL != IrqHandler[Int059_IRQn])
     {
         IrqHandler[Int059_IRQn]();
+        __DSB();
     }
 }
 
@@ -1182,6 +1245,7 @@ __WEAK void IRQ060_Handler(void)
     if (NULL != IrqHandler[Int060_IRQn])
     {
         IrqHandler[Int060_IRQn]();
+        __DSB();
     }
 }
 
@@ -1195,6 +1259,7 @@ __WEAK void IRQ061_Handler(void)
     if (NULL != IrqHandler[Int061_IRQn])
     {
         IrqHandler[Int061_IRQn]();
+        __DSB();
     }
 }
 
@@ -1208,6 +1273,7 @@ __WEAK void IRQ062_Handler(void)
     if (NULL != IrqHandler[Int062_IRQn])
     {
         IrqHandler[Int062_IRQn]();
+        __DSB();
     }
 }
 
@@ -1221,6 +1287,7 @@ __WEAK void IRQ063_Handler(void)
     if (NULL != IrqHandler[Int063_IRQn])
     {
         IrqHandler[Int063_IRQn]();
+        __DSB();
     }
 }
 
@@ -1234,6 +1301,7 @@ __WEAK void IRQ064_Handler(void)
     if (NULL != IrqHandler[Int064_IRQn])
     {
         IrqHandler[Int064_IRQn]();
+        __DSB();
     }
 }
 
@@ -1247,6 +1315,7 @@ __WEAK void IRQ065_Handler(void)
     if (NULL != IrqHandler[Int065_IRQn])
     {
         IrqHandler[Int065_IRQn]();
+        __DSB();
     }
 }
 
@@ -1260,6 +1329,7 @@ __WEAK void IRQ066_Handler(void)
     if (NULL != IrqHandler[Int066_IRQn])
     {
         IrqHandler[Int066_IRQn]();
+        __DSB();
     }
 }
 
@@ -1273,6 +1343,7 @@ __WEAK void IRQ067_Handler(void)
     if (NULL != IrqHandler[Int067_IRQn])
     {
         IrqHandler[Int067_IRQn]();
+        __DSB();
     }
 }
 
@@ -1286,6 +1357,7 @@ __WEAK void IRQ068_Handler(void)
     if (NULL != IrqHandler[Int068_IRQn])
     {
         IrqHandler[Int068_IRQn]();
+        __DSB();
     }
 }
 
@@ -1299,6 +1371,7 @@ __WEAK void IRQ069_Handler(void)
     if (NULL != IrqHandler[Int069_IRQn])
     {
         IrqHandler[Int069_IRQn]();
+        __DSB();
     }
 }
 
@@ -1312,6 +1385,7 @@ __WEAK void IRQ070_Handler(void)
     if (NULL != IrqHandler[Int070_IRQn])
     {
         IrqHandler[Int070_IRQn]();
+        __DSB();
     }
 }
 
@@ -1325,6 +1399,7 @@ __WEAK void IRQ071_Handler(void)
     if (NULL != IrqHandler[Int071_IRQn])
     {
         IrqHandler[Int071_IRQn]();
+        __DSB();
     }
 }
 
@@ -1338,6 +1413,7 @@ __WEAK void IRQ072_Handler(void)
     if (NULL != IrqHandler[Int072_IRQn])
     {
         IrqHandler[Int072_IRQn]();
+        __DSB();
     }
 }
 
@@ -1351,6 +1427,7 @@ __WEAK void IRQ073_Handler(void)
     if (NULL != IrqHandler[Int073_IRQn])
     {
         IrqHandler[Int073_IRQn]();
+        __DSB();
     }
 }
 
@@ -1364,6 +1441,7 @@ __WEAK void IRQ074_Handler(void)
     if (NULL != IrqHandler[Int074_IRQn])
     {
         IrqHandler[Int074_IRQn]();
+        __DSB();
     }
 }
 
@@ -1377,6 +1455,7 @@ __WEAK void IRQ075_Handler(void)
     if (NULL != IrqHandler[Int075_IRQn])
     {
         IrqHandler[Int075_IRQn]();
+        __DSB();
     }
 }
 
@@ -1390,6 +1469,7 @@ __WEAK void IRQ076_Handler(void)
     if (NULL != IrqHandler[Int076_IRQn])
     {
         IrqHandler[Int076_IRQn]();
+        __DSB();
     }
 }
 
@@ -1403,6 +1483,7 @@ __WEAK void IRQ077_Handler(void)
     if (NULL != IrqHandler[Int077_IRQn])
     {
         IrqHandler[Int077_IRQn]();
+        __DSB();
     }
 }
 
@@ -1416,6 +1497,7 @@ __WEAK void IRQ078_Handler(void)
     if (NULL != IrqHandler[Int078_IRQn])
     {
         IrqHandler[Int078_IRQn]();
+        __DSB();
     }
 }
 
@@ -1429,6 +1511,7 @@ __WEAK void IRQ079_Handler(void)
     if (NULL != IrqHandler[Int079_IRQn])
     {
         IrqHandler[Int079_IRQn]();
+        __DSB();
     }
 }
 
@@ -1442,6 +1525,7 @@ __WEAK void IRQ080_Handler(void)
     if (NULL != IrqHandler[Int080_IRQn])
     {
         IrqHandler[Int080_IRQn]();
+        __DSB();
     }
 }
 
@@ -1455,6 +1539,7 @@ __WEAK void IRQ081_Handler(void)
     if (NULL != IrqHandler[Int081_IRQn])
     {
         IrqHandler[Int081_IRQn]();
+        __DSB();
     }
 }
 
@@ -1468,6 +1553,7 @@ __WEAK void IRQ082_Handler(void)
     if (NULL != IrqHandler[Int082_IRQn])
     {
         IrqHandler[Int082_IRQn]();
+        __DSB();
     }
 }
 
@@ -1481,6 +1567,7 @@ __WEAK void IRQ083_Handler(void)
     if (NULL != IrqHandler[Int083_IRQn])
     {
         IrqHandler[Int083_IRQn]();
+        __DSB();
     }
 }
 
@@ -1494,6 +1581,7 @@ __WEAK void IRQ084_Handler(void)
     if (NULL != IrqHandler[Int084_IRQn])
     {
         IrqHandler[Int084_IRQn]();
+        __DSB();
     }
 }
 
@@ -1507,6 +1595,7 @@ __WEAK void IRQ085_Handler(void)
     if (NULL != IrqHandler[Int085_IRQn])
     {
         IrqHandler[Int085_IRQn]();
+        __DSB();
     }
 }
 
@@ -1520,6 +1609,7 @@ __WEAK void IRQ086_Handler(void)
     if (NULL != IrqHandler[Int086_IRQn])
     {
         IrqHandler[Int086_IRQn]();
+        __DSB();
     }
 }
 
@@ -1533,6 +1623,7 @@ __WEAK void IRQ087_Handler(void)
     if (NULL != IrqHandler[Int087_IRQn])
     {
         IrqHandler[Int087_IRQn]();
+        __DSB();
     }
 }
 
@@ -1546,6 +1637,7 @@ __WEAK void IRQ088_Handler(void)
     if (NULL != IrqHandler[Int088_IRQn])
     {
         IrqHandler[Int088_IRQn]();
+        __DSB();
     }
 }
 
@@ -1559,6 +1651,7 @@ __WEAK void IRQ089_Handler(void)
     if (NULL != IrqHandler[Int089_IRQn])
     {
         IrqHandler[Int089_IRQn]();
+        __DSB();
     }
 }
 
@@ -1572,6 +1665,7 @@ __WEAK void IRQ090_Handler(void)
     if (NULL != IrqHandler[Int090_IRQn])
     {
         IrqHandler[Int090_IRQn]();
+        __DSB();
     }
 }
 
@@ -1585,6 +1679,7 @@ __WEAK void IRQ091_Handler(void)
     if (NULL != IrqHandler[Int091_IRQn])
     {
         IrqHandler[Int091_IRQn]();
+        __DSB();
     }
 }
 
@@ -1598,6 +1693,7 @@ __WEAK void IRQ092_Handler(void)
     if (NULL != IrqHandler[Int092_IRQn])
     {
         IrqHandler[Int092_IRQn]();
+        __DSB();
     }
 }
 
@@ -1611,6 +1707,7 @@ __WEAK void IRQ093_Handler(void)
     if (NULL != IrqHandler[Int093_IRQn])
     {
         IrqHandler[Int093_IRQn]();
+        __DSB();
     }
 }
 
@@ -1624,6 +1721,7 @@ __WEAK void IRQ094_Handler(void)
     if (NULL != IrqHandler[Int094_IRQn])
     {
         IrqHandler[Int094_IRQn]();
+        __DSB();
     }
 }
 
@@ -1637,6 +1735,7 @@ __WEAK void IRQ095_Handler(void)
     if (NULL != IrqHandler[Int095_IRQn])
     {
         IrqHandler[Int095_IRQn]();
+        __DSB();
     }
 }
 
@@ -1650,6 +1749,7 @@ __WEAK void IRQ096_Handler(void)
     if (NULL != IrqHandler[Int096_IRQn])
     {
         IrqHandler[Int096_IRQn]();
+        __DSB();
     }
 }
 
@@ -1663,6 +1763,7 @@ __WEAK void IRQ097_Handler(void)
     if (NULL != IrqHandler[Int097_IRQn])
     {
         IrqHandler[Int097_IRQn]();
+        __DSB();
     }
 }
 
@@ -1676,6 +1777,7 @@ __WEAK void IRQ098_Handler(void)
     if (NULL != IrqHandler[Int098_IRQn])
     {
         IrqHandler[Int098_IRQn]();
+        __DSB();
     }
 }
 
@@ -1689,6 +1791,7 @@ __WEAK void IRQ099_Handler(void)
     if (NULL != IrqHandler[Int099_IRQn])
     {
         IrqHandler[Int099_IRQn]();
+        __DSB();
     }
 }
 
@@ -1702,6 +1805,7 @@ __WEAK void IRQ100_Handler(void)
     if (NULL != IrqHandler[Int100_IRQn])
     {
         IrqHandler[Int100_IRQn]();
+        __DSB();
     }
 }
 
@@ -1715,6 +1819,7 @@ __WEAK void IRQ101_Handler(void)
     if (NULL != IrqHandler[Int101_IRQn])
     {
         IrqHandler[Int101_IRQn]();
+        __DSB();
     }
 }
 
@@ -1728,6 +1833,7 @@ __WEAK void IRQ102_Handler(void)
     if (NULL != IrqHandler[Int102_IRQn])
     {
         IrqHandler[Int102_IRQn]();
+        __DSB();
     }
 }
 
@@ -1741,6 +1847,7 @@ __WEAK void IRQ103_Handler(void)
     if (NULL != IrqHandler[Int103_IRQn])
     {
         IrqHandler[Int103_IRQn]();
+        __DSB();
     }
 }
 
@@ -1754,6 +1861,7 @@ __WEAK void IRQ104_Handler(void)
     if (NULL != IrqHandler[Int104_IRQn])
     {
         IrqHandler[Int104_IRQn]();
+        __DSB();
     }
 }
 
@@ -1767,6 +1875,7 @@ __WEAK void IRQ105_Handler(void)
     if (NULL != IrqHandler[Int105_IRQn])
     {
         IrqHandler[Int105_IRQn]();
+        __DSB();
     }
 }
 
@@ -1780,6 +1889,7 @@ __WEAK void IRQ106_Handler(void)
     if (NULL != IrqHandler[Int106_IRQn])
     {
         IrqHandler[Int106_IRQn]();
+        __DSB();
     }
 }
 
@@ -1793,6 +1903,7 @@ __WEAK void IRQ107_Handler(void)
     if (NULL != IrqHandler[Int107_IRQn])
     {
         IrqHandler[Int107_IRQn]();
+        __DSB();
     }
 }
 
@@ -1806,6 +1917,7 @@ __WEAK void IRQ108_Handler(void)
     if (NULL != IrqHandler[Int108_IRQn])
     {
         IrqHandler[Int108_IRQn]();
+        __DSB();
     }
 }
 
@@ -1819,6 +1931,7 @@ __WEAK void IRQ109_Handler(void)
     if (NULL != IrqHandler[Int109_IRQn])
     {
         IrqHandler[Int109_IRQn]();
+        __DSB();
     }
 }
 
@@ -1832,6 +1945,7 @@ __WEAK void IRQ110_Handler(void)
     if (NULL != IrqHandler[Int110_IRQn])
     {
         IrqHandler[Int110_IRQn]();
+        __DSB();
     }
 }
 
@@ -1845,6 +1959,7 @@ __WEAK void IRQ111_Handler(void)
     if (NULL != IrqHandler[Int111_IRQn])
     {
         IrqHandler[Int111_IRQn]();
+        __DSB();
     }
 }
 
@@ -1858,6 +1973,7 @@ __WEAK void IRQ112_Handler(void)
     if (NULL != IrqHandler[Int112_IRQn])
     {
         IrqHandler[Int112_IRQn]();
+        __DSB();
     }
 }
 
@@ -1871,6 +1987,7 @@ __WEAK void IRQ113_Handler(void)
     if (NULL != IrqHandler[Int113_IRQn])
     {
         IrqHandler[Int113_IRQn]();
+        __DSB();
     }
 }
 
@@ -1884,6 +2001,7 @@ __WEAK void IRQ114_Handler(void)
     if (NULL != IrqHandler[Int114_IRQn])
     {
         IrqHandler[Int114_IRQn]();
+        __DSB();
     }
 }
 
@@ -1897,6 +2015,7 @@ __WEAK void IRQ115_Handler(void)
     if (NULL != IrqHandler[Int115_IRQn])
     {
         IrqHandler[Int115_IRQn]();
+        __DSB();
     }
 }
 
@@ -1910,6 +2029,7 @@ __WEAK void IRQ116_Handler(void)
     if (NULL != IrqHandler[Int116_IRQn])
     {
         IrqHandler[Int116_IRQn]();
+        __DSB();
     }
 }
 
@@ -1923,6 +2043,7 @@ __WEAK void IRQ117_Handler(void)
     if (NULL != IrqHandler[Int117_IRQn])
     {
         IrqHandler[Int117_IRQn]();
+        __DSB();
     }
 }
 
@@ -1936,6 +2057,7 @@ __WEAK void IRQ118_Handler(void)
     if (NULL != IrqHandler[Int118_IRQn])
     {
         IrqHandler[Int118_IRQn]();
+        __DSB();
     }
 }
 
@@ -1949,6 +2071,7 @@ __WEAK void IRQ119_Handler(void)
     if (NULL != IrqHandler[Int119_IRQn])
     {
         IrqHandler[Int119_IRQn]();
+        __DSB();
     }
 }
 
@@ -1962,6 +2085,7 @@ __WEAK void IRQ120_Handler(void)
     if (NULL != IrqHandler[Int120_IRQn])
     {
         IrqHandler[Int120_IRQn]();
+        __DSB();
     }
 }
 
@@ -1975,6 +2099,7 @@ __WEAK void IRQ121_Handler(void)
     if (NULL != IrqHandler[Int121_IRQn])
     {
         IrqHandler[Int121_IRQn]();
+        __DSB();
     }
 }
 
@@ -1988,6 +2113,7 @@ __WEAK void IRQ122_Handler(void)
     if (NULL != IrqHandler[Int122_IRQn])
     {
         IrqHandler[Int122_IRQn]();
+        __DSB();
     }
 }
 
@@ -2001,6 +2127,7 @@ __WEAK void IRQ123_Handler(void)
     if (NULL != IrqHandler[Int123_IRQn])
     {
         IrqHandler[Int123_IRQn]();
+        __DSB();
     }
 }
 
@@ -2014,6 +2141,7 @@ __WEAK void IRQ124_Handler(void)
     if (NULL != IrqHandler[Int124_IRQn])
     {
         IrqHandler[Int124_IRQn]();
+        __DSB();
     }
 }
 
@@ -2027,6 +2155,7 @@ __WEAK void IRQ125_Handler(void)
     if (NULL != IrqHandler[Int125_IRQn])
     {
         IrqHandler[Int125_IRQn]();
+        __DSB();
     }
 }
 
@@ -2040,6 +2169,7 @@ __WEAK void IRQ126_Handler(void)
     if (NULL != IrqHandler[Int126_IRQn])
     {
         IrqHandler[Int126_IRQn]();
+        __DSB();
     }
 }
 
@@ -2053,6 +2183,7 @@ __WEAK void IRQ127_Handler(void)
     if (NULL != IrqHandler[Int127_IRQn])
     {
         IrqHandler[Int127_IRQn]();
+        __DSB();
     }
 }
 
@@ -2305,7 +2436,8 @@ __WEAK void IRQ129_Handler(void)
         /* DMA2 ch.1 Block Tx completed */
         if (0ul == bM4_DMA2_INTMASK1_MSKBTC1)
         {
-            if ((1ul == bM4_DMA1_INTSTAT1_BTC1) && (VSSEL129 & BIT_MASK_13))
+            /* DMA2 block transfer complete must test the DMA2 status bit (was DMA1: copy/paste error). */
+            if ((1ul == bM4_DMA2_INTSTAT1_BTC1) && (VSSEL129 & BIT_MASK_13))
             {
                 Dma2Btc1_IrqHandler();
             }
@@ -2331,7 +2463,7 @@ __WEAK void IRQ129_Handler(void)
         /* DMA2 ch.2 Block Tx completed */
         if (0ul == bM4_DMA2_INTMASK1_MSKBTC2)
         {
-            if ((1ul == bM4_DMA1_INTSTAT1_BTC2) && (VSSEL129 & BIT_MASK_14))
+            if ((1ul == bM4_DMA2_INTSTAT1_BTC2) && (VSSEL129 & BIT_MASK_14))
             {
                 Dma2Btc2_IrqHandler();
             }
@@ -2357,7 +2489,7 @@ __WEAK void IRQ129_Handler(void)
         /* DMA2 ch.3 Block Tx completed */
         if (0ul == bM4_DMA2_INTMASK1_MSKBTC3)
         {
-            if ((1ul == bM4_DMA1_INTSTAT1_BTC3) && (VSSEL129 & BIT_MASK_15))
+            if ((1ul == bM4_DMA2_INTSTAT1_BTC3) && (VSSEL129 & BIT_MASK_15))
             {
                 Dma2Btc3_IrqHandler();
             }

@@ -67,11 +67,11 @@ def apply_legacy_ld_args() -> dict:
         sys.stderr.write("Warning: you appear to be using legacy option 'build.ld_args.boot_mode'! Use 'build.boot_mode' instead.\n")
 
 
-def get_heap_and_stack_defines() -> list[str]:
+def get_heap_and_stack_defines() -> list[tuple[str, str]]:
     """
     Get DDL_STACK_SIZE and DDL_HEAP_SIZE defines according to board configuration.
-    
-    :return: list of defines present as needed
+
+    :return: list of (name, value) define tuples, present as needed
     """
 
     defines = []
@@ -79,10 +79,10 @@ def get_heap_and_stack_defines() -> list[str]:
     heap_size = board.get("build.heap_size", None)
 
     if stack_size is not None:
-        defines.append(f"-D DDL_STACK_SIZE={stack_size}")
+        defines.append(("DDL_STACK_SIZE", str(stack_size)))
     if heap_size is not None:
-        defines.append(f"-D DDL_HEAP_SIZE={heap_size}")
-    
+        defines.append(("DDL_HEAP_SIZE", str(heap_size)))
+
     return defines
 
 
@@ -166,7 +166,7 @@ def preprocess_ld_script():
         ld_preprocess_args = [
             *[f"-D {d}" for d in ld_args_defines],
         ]
-        ld_preprocess_args += get_heap_and_stack_defines()
+        ld_preprocess_args += [f"-D {name}={value}" for name, value in get_heap_and_stack_defines()]
         print(f"linker script arguments: {ld_preprocess_args}")
 
         ld_preprocess = env.Command(
